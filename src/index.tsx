@@ -48,7 +48,7 @@ installFrameTimingDiagnostics();
 installAndroidPhoneFitPreference();
 // 屏幕常亮：启动时套用保存的开关状态（安卓走原生窗口标志）。
 installKeepScreenOnPreference();
-// 刷新率申请：把保存的「动画帧率限制」档位交给系统（安卓 16 起按 View 申请）。
+// 刷新率：启动只撤回历史版本按动画帧率档位留下的系统申请；显示帧率诊断仍保留。
 installAndroidDisplayFrameRate();
 // 应用更新：启动 5 秒后查一次，之后每 6 小时一次；没配置更新源时整个功能不启用。
 installAppUpdateSchedule();

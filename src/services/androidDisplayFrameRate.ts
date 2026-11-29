@@ -1,12 +1,9 @@
 import { IS_ANDROID_WEBVIEW } from '../utils/platform';
-import { VISUALIZER_FRAME_RATE_STORAGE_KEY, parseVisualizerFrameRate } from '../utils/frameRateLimiter';
-import type { VisualizerFrameRate } from '../types';
 
 // src/services/androidDisplayFrameRate.ts
-// 把「动画帧率限制」这个设置同时交给系统：只靠 requestAnimationFrame 的上限，屏幕在没触摸输入时
-// 会自己回落到 60Hz，页面上限是 120 也没有用。安卓 16 起可以按 View 申请刷新率，更早的系统只能
-// 改窗口的 preferredRefreshRate；不限制时撤回申请，交回系统自适应。系统可以不理这个申请，所以
-// 同一个文件也提供读回现场（当前刷新率、屏幕档位、申请值）给诊断报告，靠数据判断是谁降的。
+// 安卓显示刷新率只在这里读，不再申请。动画帧率限制只应该限制 visualizer 的 rAF 回调，不能顺手
+// 把整个 WebView 窗口的显示模式锁到 30/60Hz：那样内部帧率采样和外部录屏都正常，但屏幕实际呈现
+// 帧率被压低，观感就是卡。启动时撤回历史版本可能留下的申请，之后帧率设置变化也不再写系统。
 
 type DisplayFrameRatePlugin = {
     setDisplayFrameRate?: (options: { fps: number }) => Promise<unknown>;
@@ -47,6 +44,7 @@ export type DisplayFrameRateRequestResult = {
     fps: number;
     at: string;
     ok: boolean;
+    cleared?: boolean;
     /** View 层真实的读回请求值；负数表示 View 没有认下这个请求。 */
     viewReadback?: number;
     /** 窗口的 preferredRefreshRate，窗口路径实际设置的值。 */
@@ -63,14 +61,13 @@ let lastRequest: DisplayFrameRateRequestResult | null = null;
 
 export const readLastDisplayFrameRateRequest = (): DisplayFrameRateRequestResult | null => lastRequest;
 
-/** 申请一个刷新率；'off' 表示撤回申请。非安卓或没有原生桥时什么都不做。 */
-export const applyAndroidDisplayFrameRate = (frameRate: VisualizerFrameRate): void => {
+/** 撤回历史版本留下的系统刷新率申请；非安卓或没有原生桥时什么都不做。 */
+export const clearAndroidDisplayFrameRateRequest = (): void => {
     if (!IS_ANDROID_WEBVIEW) return;
     const plugin = displayFrameRatePlugin();
     if (!plugin?.setDisplayFrameRate) return;
-    const fps = frameRate === 'off' ? 0 : frameRate;
     const at = new Date().toISOString();
-    void Promise.resolve(plugin.setDisplayFrameRate({ fps }))
+    void Promise.resolve(plugin.setDisplayFrameRate({ fps: 0 }))
         .then((result) => {
             const answer = result as {
                 viewReadback?: unknown;
@@ -80,9 +77,10 @@ export const applyAndroidDisplayFrameRate = (frameRate: VisualizerFrameRate): vo
                 windowModeId?: unknown;
             } | null;
             lastRequest = {
-                fps,
+                fps: 0,
                 at,
                 ok: true,
+                cleared: true,
                 ...(typeof answer?.viewReadback === 'number' ? { viewReadback: answer.viewReadback } : {}),
                 ...(typeof answer?.windowPreferred === 'number' ? { windowPreferred: answer.windowPreferred } : {}),
                 ...(typeof answer?.windowMin === 'number' ? { windowMin: answer.windowMin } : {}),
@@ -91,8 +89,8 @@ export const applyAndroidDisplayFrameRate = (frameRate: VisualizerFrameRate): vo
             };
         })
         .catch((error: unknown) => {
-            lastRequest = { fps, at, ok: false, error: error instanceof Error ? error.message : String(error) };
-            console.warn('[DisplayFrameRate] Native frame-rate request failed', error);
+            lastRequest = { fps: 0, at, ok: false, cleared: true, error: error instanceof Error ? error.message : String(error) };
+            console.warn('[DisplayFrameRate] Native frame-rate request clear failed', error);
         });
 };
 
@@ -118,10 +116,10 @@ export const readAndroidDisplayFrameRateJournal = async (): Promise<Array<{ ageM
     }
 };
 
-/** 启动时按保存的档位申请一次；没设置过就是 'off'（不申请）。 */
+/** 启动时清理历史版本按帧率档位留下的系统刷新率申请。 */
 export const installAndroidDisplayFrameRate = (): void => {
     if (typeof window === 'undefined') return;
-    applyAndroidDisplayFrameRate(parseVisualizerFrameRate(window.localStorage.getItem(VISUALIZER_FRAME_RATE_STORAGE_KEY)));
+    clearAndroidDisplayFrameRateRequest();
 };
 
 const withTimeout = async <T>(promise: Promise<T>, timeoutMs: number, fallback: T): Promise<T> => {
