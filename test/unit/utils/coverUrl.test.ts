@@ -1,10 +1,28 @@
+// @vitest-environment jsdom
 // @builtin-sources
-import { describe, expect, it } from 'vitest';
-import { COVER_MAX_SIZE, COVER_SIZE_STEPS, describeCoverUrl, getCoverIdentity, getOriginalCoverUrl, getSizedCoverUrl, resolveCoverSizeStep } from '@/utils/coverUrl';
+import { afterEach, describe, expect, it } from 'vitest';
+import { COVER_MAX_SIZE, COVER_SIZE_STEPS, describeCoverUrl, getCoverIdentity, getOriginalCoverUrl, getSizedCoverUrl, resolveCoverSizeStep, resolveModMediaCoverUrl } from '@/utils/coverUrl';
 
 // test/unit/utils/coverUrl.test.ts
 
 describe('coverUrl utilities', () => {
+    afterEach(() => {
+        if (typeof window !== 'undefined') delete (window as unknown as { __foliaModMediaCoverEndpoints?: Record<string, string> }).__foliaModMediaCoverEndpoints;
+    });
+
+    it('uses a mod media endpoint for the Android cover route when configured', () => {
+        const url = 'folia-mod://fnmusic/_media/cover?coverId=cover-123&size=300';
+        expect(getSizedCoverUrl(url, 512)).toBe(url);
+        expect(resolveModMediaCoverUrl(url)).toBe(url);
+        expect(getCoverIdentity(url)).toBe('mod-media:fnmusic:cover-123');
+        expect(describeCoverUrl(url)).toEqual({ provider: 'fnmusic', requestedSize: 300 });
+        (window as unknown as { __foliaModMediaCoverEndpoints?: Record<string, string> }).__foliaModMediaCoverEndpoints = {
+            fnmusic: 'http://127.0.0.1:4321/token123/cover',
+        };
+        expect(getSizedCoverUrl(url, 512)).toBe('http://127.0.0.1:4321/token123/cover?coverId=cover-123&size=512');
+        expect(resolveModMediaCoverUrl(url)).toBe('http://127.0.0.1:4321/token123/cover?coverId=cover-123&size=300');
+    });
+
     it('keeps blob cover URLs unchanged', () => {
         const blobUrl = 'blob:http://localhost:3000/1a56d3d0-2d9d-4f99-be5b-93f3dede5938';
 

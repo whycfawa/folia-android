@@ -1,11 +1,12 @@
 import type { SongResult } from '../types';
 import type { ProviderSongMetadata } from '../types/onlineMusic';
+import { resolveModMediaCoverUrl } from './coverUrl';
 
 // src/utils/songMetadata.ts
 
 export const getSongAlbumCoverUrl = (song?: Pick<SongResult, 'album'> | null): string | undefined => {
     const coverUrl = song?.album?.coverUrl;
-    return typeof coverUrl === 'string' && coverUrl ? coverUrl : undefined;
+    return typeof coverUrl === 'string' && coverUrl ? resolveModMediaCoverUrl(coverUrl) ?? undefined : undefined;
 };
 
 // Builds provider-neutral song metadata after a provider has normalized its response.

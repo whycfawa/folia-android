@@ -18,11 +18,15 @@ const FnMusic = registerPlugin<FnMusicPlugin>('FoliaFnMusic');
 // stream）转给原生插件 FoliaFnMusic。原生侧负责 Cookie、CORS、自签名证书与 127.0.0.1 回环代理，
 // 渲染层照旧只发操作，地址与 token 不进页面。
 
-// 回环代理的地址（封面要它）：登录后由 getStatus 给出，没配置时为 null。放在 window 上，
-// 让同步的封面地址生成不必反向依赖这个模块。
-const rememberOrigin = (value: string | null): void => {
+// 回环代理的封面端点（封面要它）：登录后由 getStatus 给出，没配置时为 null。放在 window 上，
+// 让封面地址工具按模组 id 找到当前进程的代理端口，而不用把平台规则写进通用工具。
+const rememberCoverEndpoint = (proxyBase: string | null): void => {
     if (typeof window === 'undefined') return;
-    (window as unknown as { __foliaFnMusicOrigin?: string | null }).__foliaFnMusicOrigin = value;
+    const target = window as Window & { __foliaModMediaCoverEndpoints?: Record<string, string> };
+    const endpoints = { ...(target.__foliaModMediaCoverEndpoints ?? {}) };
+    if (proxyBase) endpoints.fnmusic = `${proxyBase.replace(/\/+$/, '')}/cover`;
+    else delete endpoints.fnmusic;
+    target.__foliaModMediaCoverEndpoints = endpoints;
 };
 
 const call = async (operation: string, params: FnMusicBridgeParams): Promise<FnMusicBridgeResult> => {
@@ -30,7 +34,7 @@ const call = async (operation: string, params: FnMusicBridgeParams): Promise<FnM
     if (operation === 'getStatus' && result.ok) {
         const status = result.data as FnMusicBridgeStatus | null;
         const proxyBase = (status as unknown as { proxyBase?: unknown } | null)?.proxyBase;
-        rememberOrigin(typeof proxyBase === 'string' && proxyBase ? proxyBase : null);
+        rememberCoverEndpoint(typeof proxyBase === 'string' && proxyBase ? proxyBase : null);
     }
     return result;
 };

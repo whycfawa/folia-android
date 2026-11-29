@@ -3,6 +3,7 @@ import type { LyricData, ReplayGainMode, SongResult } from '../types';
 import type { StructuredLyric } from '../types/navidrome';
 import { detectTimedLyricFormat } from './lyrics/formatDetection';
 import { getLineRenderHints } from './lyrics/renderHints';
+import { resolveModMediaCoverUrl } from './coverUrl';
 import { isLocalPlaybackSong, isNavidromePlaybackSong, isStagePlaybackSong } from './appPlaybackGuards';
 
 export { hasRenderableLyrics } from './lyrics/validity';
@@ -67,7 +68,7 @@ export const toSafeRemoteUrl = (url: string | null | undefined): string | null |
         return normalizedUrl.replace('http:', 'https:');
     }
 
-    return normalizedUrl;
+    return resolveModMediaCoverUrl(normalizedUrl);
 };
 
 // The form playback holds a source's audio URL in. The same as toSafeRemoteUrl since the last platform rule that

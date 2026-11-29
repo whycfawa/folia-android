@@ -8,6 +8,24 @@ const APPLE_COVER_ORIGINAL_BOX = 5000;
 // Google's picture hosts take the size as an ending (`=w544-h544-l90-rj`) and serve any size named.
 const GOOGLE_COVER_HOST_PATTERN = /\.(?:googleusercontent|ggpht)\.com$/i;
 const GOOGLE_COVER_SIZE_PATTERN = /=w(\d+)-h(\d+)((?:-[^=/]*)?)$/;
+const MOD_MEDIA_COVER_PATH = '/_media/cover';
+type ModMediaCoverEndpoints = Record<string, string>;
+
+/*
+ * `folia-mod://<mod>/_media/cover` is the desktop's own mod media route. A WebView has no such
+ * protocol, so the Android native bridges publish a loopback endpoint for the mods they host. The
+ * key is the mod id; the value is the ready-to-use cover endpoint (no query string).
+ */
+const modMediaCoverEndpoints = (): ModMediaCoverEndpoints => {
+    if (typeof window === 'undefined') return {};
+    const endpoints = (window as unknown as { __foliaModMediaCoverEndpoints?: unknown }).__foliaModMediaCoverEndpoints;
+    return endpoints && typeof endpoints === 'object' ? endpoints as ModMediaCoverEndpoints : {};
+};
+
+const modMediaCoverOf = (url: URL): { modId: string; coverId: string } | null => {
+    if (url.protocol !== 'folia-mod:' || url.pathname !== MOD_MEDIA_COVER_PATH || !url.hostname) return null;
+    return { modId: url.hostname, coverId: url.searchParams.get('coverId') ?? '' };
+};
 export const LOCAL_COVER_THUMBNAIL_SIZES = [512, 1024] as const;
 
 export const resolveLocalCoverThumbnailSize = (size: number): number => {
@@ -123,6 +141,32 @@ export const isCoverFetchedThroughProxy = (url: string): boolean => {
     }
 };
 
+/**
+ * Rewrites a desktop mod-media cover URL to the loopback endpoint a WebView can load. A mod's
+ * native bridge publishes the endpoint under its own id; with no endpoint (desktop, or before
+ * sign-in) the stable mod URL is kept so saved songs stay portable across platforms.
+ */
+export const resolveModMediaCoverUrl = (
+    url: string | null | undefined,
+    size?: number,
+): string | null | undefined => {
+    if (typeof url !== 'string' || !url) return url;
+    let urlObj: URL;
+    try {
+        urlObj = new URL(url);
+    } catch {
+        return url;
+    }
+    const media = modMediaCoverOf(urlObj);
+    if (!media) return url;
+    const endpoint = modMediaCoverEndpoints()[media.modId];
+    if (!endpoint) return url;
+    const query = new URLSearchParams(urlObj.search);
+    if (size !== undefined) query.set('size', String(size));
+    const search = query.toString();
+    return `${endpoint.replace(/\/+$/, '')}${search ? `?${search}` : ''}`;
+};
+
 // The first rule's answer for `url`. One URL object goes round (this is on the covers' hot path): a rule rewrites
 // it only for a URL of its own, and then answers.
 const firstRuleAnswer = <T>(url: URL, ask: (rule: CoverUrlRule, url: URL) => T | null | undefined): T | null | undefined => {
@@ -161,6 +205,8 @@ export const getCoverIdentity = (url: string | null | undefined): string => {
     try {
         const urlObj = new URL(trimmedUrl);
         if (NON_RESIZABLE_COVER_PROTOCOLS.has(urlObj.protocol)) return trimmedUrl;
+        const modMedia = modMediaCoverOf(urlObj);
+        if (modMedia) return `mod-media:${modMedia.modId}:${modMedia.coverId}`;
         const identity = firstRuleAnswer(urlObj, (rule, url) => rule.identity(url));
         if (identity) return identity;
     } catch {
@@ -177,6 +223,9 @@ export const getSizedCoverUrl = (url: string | null | undefined, size: number): 
     if (!trimmedUrl) return '';
 
     const normalizedSize = Math.max(1, Math.round(size));
+
+    const modMedia = resolveModMediaCoverUrl(trimmedUrl, normalizedSize);
+    if (typeof modMedia === 'string' && modMedia !== trimmedUrl) return modMedia;
 
     try {
         const urlObj = new URL(trimmedUrl);
@@ -263,6 +312,10 @@ export const describeCoverUrl = (url: string | null | undefined): CoverUrlDescri
         if (NON_RESIZABLE_COVER_PROTOCOLS.has(urlObj.protocol)) return null;
         if (urlObj.protocol === 'folia-cover:') {
             return { provider: 'local', requestedSize: parseSize(urlObj.searchParams.get('size')) };
+        }
+        const modMedia = modMediaCoverOf(urlObj);
+        if (modMedia) {
+            return { provider: modMedia.modId, requestedSize: parseSize(urlObj.searchParams.get('size')) };
         }
         for (const rule of coverUrlRules) {
             const requestedSize = rule.requestedSize(urlObj);
