@@ -44,6 +44,14 @@ describe('settingsNavModel', () => {
         expect(groups.every(group => group.items.length > 0)).toBe(true);
     });
 
+    it('keeps the sources page on Android, where the local source table backs it', () => {
+        const ids = flattenSettingsNavItems(buildSettingsNavGroups(echo, { isElectron: false, isAndroid: true })).map(item => item.id);
+
+        expect(ids).toContain('sources');
+        expect(ids).toContain('mods');
+        expect(ids).not.toContain('desktop');
+    });
+
     it('resolves a nav item for every section id', () => {
         const groups = buildSettingsNavGroups(echo, { isElectron: true });
         for (const sectionId of ALL_SECTIONS) {

@@ -113,6 +113,14 @@ describe('sourcesModel · rows', () => {
         expect(row.run).toBe('mod-off');
     });
 
+    it('offers no clear-data path where the runtime keeps the source table locally (Android)', () => {
+        const rows = buildSourceRows([
+            stateRow({ sourceId: 'bodian', modId: 'bodian', tier: 'builtin', loaded: true, mainState: 'ready' }),
+            stateRow({ sourceId: 'qq' }),
+        ], [mod({ id: 'bodian' })], { ...inputs, canClearData: false });
+        expect(rows.every(row => row.clearable === false)).toBe(true);
+    });
+
     it('names a source mod not registered now by its manifest, in the language asked for', () => {
         const rows = buildSourceRows(
             [stateRow({ sourceId: 'folium.x.radio', modId: 'x', tier: 'user', state: 'disabled' })],

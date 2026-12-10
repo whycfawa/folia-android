@@ -46,6 +46,8 @@ export interface SourceRowInputs {
     canMatchOnly: (sourceId: string) => boolean;
     /** Whether `canMatchOnly` has an answer (sourceStates.knowsWhetherSourceMatchesOnly); always, when not given. */
     knowsMatchOnly?: (sourceId: string) => boolean;
+    /** Whether the runtime offers "clear data"; Android keeps source state locally and has no clear path yet. */
+    canClearData?: boolean;
     /** The ids in the registry's order (omni.sortSourceIds). */
     sort: (ids: readonly string[]) => string[];
 }
@@ -86,7 +88,7 @@ export const buildSourceRows = (
             takeover: row.takeover,
             run,
             error: run === 'failed' ? mod?.error ?? null : null,
-            clearable: row.tier !== 'host' && row.modId !== null,
+            clearable: inputs.canClearData !== false && row.tier !== 'host' && row.modId !== null,
             selfSignedUserServers: row.selfSignedUserServers === true,
             enableNotice: row.enableNotice ?? null,
         }];

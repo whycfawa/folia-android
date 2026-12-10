@@ -67,7 +67,8 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
         sections: [
             { id: 'playback', icon: PlayCircle, labelKey: 'options.settingsPagePlayback' },
             { id: 'lyrics', icon: TextAlignStart, labelKey: 'options.settingsPageLyrics' },
-            // Folium 2.0 (plan §5.3): every online source's state. The states live in the desktop main process.
+            // Folium 2.0 (plan §5.3): every online source's state. The desktop main process keeps the states;
+            // Android keeps the same table in its local bridge (androidSourceStates.ts).
             { id: 'sources', icon: Cable, labelKey: 'options.settingsPageSources', electronOnly: true },
         ],
     },
@@ -101,24 +102,29 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
 import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
 
 /** Resolves the grouping into translated nav items, dropping desktop-only sections (and groups left empty) on web. */
-export const buildSettingsNavGroups = (t: Translate, options: { isElectron: boolean }): SettingsNavGroup[] => (
-    SETTINGS_NAV_GROUP_SPECS
+export const buildSettingsNavGroups = (
+    t: Translate,
+    options: { isElectron: boolean; isAndroid?: boolean },
+): SettingsNavGroup[] => {
+    const isAndroid = options.isAndroid ?? IS_ANDROID_WEBVIEW;
+    return SETTINGS_NAV_GROUP_SPECS
         .map(group => ({
             id: group.id,
             label: t(group.labelKey),
             items: group.sections
-                // mods 与 AI 服务在安卓壳里也有（同一个 bundle，能力探测决定）：安卓用直连密钥，桌面走主进程。
+                // mods、AI 服务与音源表在安卓壳里也有（同一个 bundle，能力探测决定）：
+                // 安卓用本地音源表与直连密钥，桌面走主进程。
                 .filter(section => !section.electronOnly
                     || options.isElectron
-                    || ((section.id === 'mods' || section.id === 'ai') && IS_ANDROID_WEBVIEW))
+                    || ((section.id === 'mods' || section.id === 'ai' || section.id === 'sources') && isAndroid))
                 .map(section => ({
                     id: section.id,
                     icon: section.icon,
                     label: t(section.labelKey),
                 })),
         }))
-        .filter(group => group.items.length > 0)
-);
+        .filter(group => group.items.length > 0);
+};
 
 export const flattenSettingsNavItems = (groups: SettingsNavGroup[]): SettingsNavItem[] => (
     groups.flatMap(group => group.items)

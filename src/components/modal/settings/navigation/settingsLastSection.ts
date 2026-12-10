@@ -21,15 +21,17 @@ export type SettingsSectionStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export interface SettingsSectionAvailability {
     isElectron: boolean;
+    /** Android has the local source table and its own settings page. Defaults to the runtime probe. */
+    isAndroid?: boolean;
 }
 
 /** Section ids the sidebar actually shows on this runtime, in sidebar order. */
-export const getAvailableSettingsSectionIds = ({ isElectron }: SettingsSectionAvailability): SettingsSectionId[] => (
+export const getAvailableSettingsSectionIds = ({ isElectron, isAndroid = IS_ANDROID_WEBVIEW }: SettingsSectionAvailability): SettingsSectionId[] => (
     SETTINGS_NAV_GROUP_SPECS
         .flatMap(group => group.sections)
         .filter(section => !section.electronOnly
             || isElectron
-            || (section.id === 'mods' && IS_ANDROID_WEBVIEW))
+            || ((section.id === 'mods' || section.id === 'sources') && isAndroid))
         .map(section => section.id)
 );
 

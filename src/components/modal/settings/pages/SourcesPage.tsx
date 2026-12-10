@@ -15,17 +15,20 @@ import { useSettingsPage } from './settingsPageContext';
 import type { ModSourceUsageResult } from '../../../../mods/types';
 
 // src/components/modal/settings/pages/SourcesPage.tsx
-// The 音源 page (desktop app only, Folium 2.0 plan §5.3): every online source with its state — enabled, used only
+// The 音源 page (desktop and Android, Folium 2.0 plan §5.3): every online source with its state — enabled, used only
 // for matching, or disabled — and, for a source mod, "clear data"; then what the loader says about takeovers and
 // overrides (plan §5.1), and the way to install a source mod. The platforms the host still registers itself (not
 // moved to source mods yet) say what switching them cannot do. Nothing here needs the mod system's master switch.
+//
+// The groups are also listed by the settings search on Android. On the web the whole page is absent from the side
+// list, so their absence of electronOnly does not make the page reachable there.
 
-const LIST: SettingsGroupDef = { id: 'sourceList', titleKey: 'sourcesSettings.groupList', electronOnly: true };
-const NOTICES: SettingsGroupDef = { id: 'sourceNotices', titleKey: 'sourcesSettings.groupNotices', electronOnly: true };
-const INSTALL: SettingsGroupDef = { id: 'sourceInstall', titleKey: 'sourcesSettings.groupInstall', electronOnly: true };
+const LIST: SettingsGroupDef = { id: 'sourceList', titleKey: 'sourcesSettings.groupList' };
+const NOTICES: SettingsGroupDef = { id: 'sourceNotices', titleKey: 'sourcesSettings.groupNotices' };
+const INSTALL: SettingsGroupDef = { id: 'sourceInstall', titleKey: 'sourcesSettings.groupInstall' };
 // Navidrome: the listener's own server, not a source mod (the maintainer, 2026-11-21: not moved to Folium yet). Said
 // here so it is not looked for in the list; it is connected under Settings → Connections.
-const OTHER: SettingsGroupDef = { id: 'sourceOther', titleKey: 'sourcesSettings.groupOther', electronOnly: true };
+const OTHER: SettingsGroupDef = { id: 'sourceOther', titleKey: 'sourcesSettings.groupOther' };
 
 const O = {
     // The rows of the list are the sources themselves: a search hit lands on the group.

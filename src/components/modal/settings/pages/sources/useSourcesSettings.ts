@@ -14,6 +14,7 @@ import { omni } from '../../../../../services/onlineMusic/omni';
 import { subscribeSourceDeclarations } from '../../../../../services/onlineMusic/sourceDeclarations';
 import { canSourceMatchOnly, knowsWhetherSourceMatchesOnly } from '../../../../../services/onlineMusic/sourceStates';
 import { setStatusMessage } from '../../../../../stores/useStatusMessageStore';
+import { IS_ANDROID_WEBVIEW } from '../../../../../utils/platform';
 import { buildSourceNotices, buildSourceRows, SILENT_SOURCE_ERRORS, sourceErrorReason, type SourceNoticeAction } from './sourcesModel';
 
 // src/components/modal/settings/pages/sources/useSourcesSettings.ts
@@ -61,7 +62,12 @@ export const useSourcesSettings = () => {
     // The two versions are read so the rows follow the registry (the order) and the declarations (what may be
     // used only for matching).
     const rows = useMemo(() => (registryVersion + declarationsVersion >= 0
-        ? buildSourceRows(payload.sources, mods, { canMatchOnly: canSourceMatchOnly, knowsMatchOnly: knowsWhetherSourceMatchesOnly, sort: ids => omni.sortSourceIds(ids) })
+        ? buildSourceRows(payload.sources, mods, {
+            canMatchOnly: canSourceMatchOnly,
+            knowsMatchOnly: knowsWhetherSourceMatchesOnly,
+            canClearData: !IS_ANDROID_WEBVIEW,
+            sort: ids => omni.sortSourceIds(ids),
+        })
         : []), [payload.sources, mods, registryVersion, declarationsVersion]);
     const notices = useMemo(() => buildSourceNotices(mods), [mods]);
 
