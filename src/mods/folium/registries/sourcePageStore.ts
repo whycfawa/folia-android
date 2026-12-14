@@ -21,6 +21,18 @@ const OLD_YTM_ACCOUNT_KEY = 'folia_ytm_account';
 const OLD_NETEASE_COOKIE_KEY = 'netease_cookie';
 const OLD_NETEASE_ANONYMOUS_COOKIE_KEY = 'netease_anonymous_cookie';
 
+// The move happens once. Without this marker, every pageStore made after the user signed out would read a legacy
+// name that came back (or never went) and put the old sign-in under the new key again: logging out looked undone.
+const movedMarkerKey = (sourceId: string) => `folia:page-store-moved:${sourceId}`;
+
+const markMoved = (sourceId: string): void => {
+    try {
+        setStoredString(movedMarkerKey(sourceId), '1');
+    } catch (error) {
+        console.warn(`[Folium] pageStore ${sourceId}: could not remember that the old keys were moved`, error);
+    }
+};
+
 interface MovedPageKey { key: string; read: () => string | null; remove: () => void }
 
 // Each old name read and removed by its own constant: D507 (its scan; the names are registered in src/services/settingsTransfer/settingDestinations.ts) finds a key's uses that way.
@@ -34,6 +46,9 @@ const MOVED_PAGE_KEYS: Readonly<Record<string, readonly MovedPageKey[]>> = Objec
 
 const moveOldKeys = (sourceId: string) => {
     const moved = Object.hasOwn(MOVED_PAGE_KEYS, sourceId) ? MOVED_PAGE_KEYS[sourceId] : [];
+    const marker = movedMarkerKey(sourceId);
+    if (moved.length === 0 || readStoredString(marker) !== null) return;
+    let complete = true;
     for (const { key, read, remove } of moved) {
         const old = read();
         if (old === null) continue;
@@ -42,9 +57,11 @@ const moveOldKeys = (sourceId: string) => {
             if (readStoredString(at) === null) setStoredString(at, old);
             remove();
         } catch (error) {
+            complete = false;
             console.warn(`[Folium] pageStore ${sourceId}: could not move what it kept before under ${key}`, error);
         }
     }
+    if (complete) markMoved(sourceId);
 };
 
 /**
@@ -63,6 +80,7 @@ export const forgetOldPageKeys = (sourceId: string): number => {
             console.warn(`[Folium] pageStore ${sourceId}: could not remove a key it kept before`, error);
         }
     }
+    if (moved.length > 0) markMoved(sourceId);
     return removed;
 };
 

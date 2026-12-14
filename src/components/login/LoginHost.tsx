@@ -7,8 +7,10 @@ import {
     useLibraryAccountProviders,
     useLibraryAccountSelector,
 } from '../../library/core/account/useLibraryAccount';
+import { isModsBridgeAvailable } from '../../mods/ipc';
+import { useModsStore } from '../../mods/useModsStore';
 import { omni } from '../../services/onlineMusic/omni';
-import { openSettings } from '../../stores/useSettingsModalStore';
+import { setStatusMessage } from '../../stores/useStatusMessageStore';
 import { useKitReducedMotion } from '../modal/settings/kit/motion';
 import { loginDoneLanding, loginDonePlays } from './done/loginDoneFrame';
 import { createLoginHostState } from './loginHostState';
@@ -113,6 +115,30 @@ const LoginHost: React.FC<LoginHostProps> = ({ account }) => {
         return () => setLoginLanding(null);
     }, [landing]);
 
+    const installSourceMod = async () => {
+        const result = await useModsStore.getState().installModFromPickedZip();
+        if (!result.ok) {
+            if (result.error !== 'install-cancelled') {
+                const code = result.error ?? 'install-failed';
+                setStatusMessage({ type: 'error', text: t(`mods.errors.${code}`, { value: code, defaultValue: code }) });
+            }
+            return;
+        }
+        const installed = useModsStore.getState().mods.find(mod => mod.id === result.id);
+        if (installed?.kind === 'source' && !installed.enabled) {
+            const enabled = await useModsStore.getState().toggleMod(installed.id, true);
+            if (!enabled.ok) {
+                const code = enabled.error ?? 'enable-failed';
+                setStatusMessage({
+                    type: 'error',
+                    text: t(`mods.errors.${code}`, { value: code, defaultValue: code }),
+                });
+                return;
+            }
+        }
+        setStatusMessage({ type: 'success', text: t('mods.installSuccess', { id: result.id ?? '' }) });
+    };
+
     return (
         <LoginScreen
             isOpen={isOpen}
@@ -138,12 +164,8 @@ const LoginHost: React.FC<LoginHostProps> = ({ account }) => {
             onSelectMethod={methodId => void account.selectLoginMethod(methodId)}
             onReopenBrowser={() => void account.openLoginPage()}
             onRestartService={() => void account.restartLocalService()}
-            // 「安装音源模组」：关掉窗口，打开「设置 → 音源」的安装那一组。只有桌面版能装（网页版没有 preload 的模组桥）。
-            onInstallSourceMod={window.electron?.mods ? () => {
-                host.doneEnded();
-                closeLoginWindow();
-                openSettings('options', 'sources', null, 'sourceInstall');
-            } : undefined}
+            // 「安装音源模组」：桌面和安卓都直接选 zip 安装；装好的源模组当场启用。
+            onInstallSourceMod={isModsBridgeAvailable() ? () => void installSourceMod() : undefined}
             onSwitch={host.switchToChosen}
             onSignOut={host.signOutChosen}
             // 同步选中的这个平台（不一定是正在用的那个），结果用一句提示说。

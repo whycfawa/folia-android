@@ -347,7 +347,6 @@ const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: str
         if (!manifestPath) return { ok: false, error: 'market-invalid-mod' };
         const manifest = JSON.parse(strFromU8(files[manifestPath])) as Record<string, unknown>;
         if (manifest.id !== entry.id || manifest.version !== entry.version) return { ok: false, error: 'market-invalid-mod' };
-        if (typeof manifest.main === 'string' && manifest.main) return { ok: false, error: 'market-main-unsupported' };
 
         // rust-zip 由原生 FoliaMods 插件安装：它负责路径检查与目录替换，渲染层只交出校验过的字节。
         const capacitor = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown> } }).Capacitor;

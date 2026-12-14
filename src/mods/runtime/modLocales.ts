@@ -15,12 +15,16 @@ const languages = (): string[] => {
     return listed.filter((language) => language !== 'cimode');
 };
 
-/** `folia-mod://<mod id>/<locales>/<language>.json`, from the client URL's origin. */
+/**
+ * `<mod root>/<locales>/<language>.json`: the package's own folder, wherever its client is served from.
+ * Desktop uses `folia-mod://<mod id>/`; Android serves the package over loopback HTTP, so the native side
+ * hands the root URL over in `localesBaseUrl`.
+ */
 const localeFileUrl = (mod: ModRuntimeInfo, language: string): string | null => {
     const folder = (mod.locales ?? '').replace(/^\.?\/+/, '').replace(/\/+$/, '');
     if (!folder || !mod.clientUrl) return null;
-    const origin = /^folia-mod:\/\/[^/]+\//.exec(mod.clientUrl)?.[0];
-    return origin ? `${origin}${folder}/${language}.json` : null;
+    const base = mod.localesBaseUrl ?? /^folia-mod:\/\/[^/]+\//.exec(mod.clientUrl)?.[0] ?? null;
+    return base ? `${base.replace(/\/?$/, '/')}${folder}/${language}.json` : null;
 };
 
 /** Loads `mod`'s locale files into its namespace; resolves to the function that takes them out again. */

@@ -39,6 +39,11 @@ const RESOLVED_PREFIX = `\0${WEB_SOURCE_MODULE_PREFIX}`;
 export const BUILTIN_MODS_MODULE = 'virtual:folia-builtin-mods';
 const RESOLVED_BUILTIN_MODS = `\0${BUILTIN_MODS_MODULE}`;
 
+// 安卓包不再内置网易云：上游把它判为 external，由用户导入 folium-netease。
+// 安卓包也不内置汽水：「内置汽水」已被上游退役，改为市场里的官方签名存档版，由用户自行安装。
+// android-sources/netease、android-sources/qishui 仍留在仓库里作参考，但不进内置模组清单、也不注册。
+const ANDROID_BUILTIN_EXCLUDED = new Set(['netease', 'qishui']);
+
 // 目录名就是受信表里的短 id：只认字母数字（不让 `../` 之类走出 sources/）。
 const SOURCE_ID = /^[a-zA-Z][a-zA-Z0-9]*$/;
 
@@ -121,9 +126,13 @@ export const webSourcePlugin = ({ root = SOURCES_DIR, bundled = process.env.FOLI
     },
     load(id) {
         if (id === RESOLVED_WEB_SOURCES) return webSourcesModuleCode(webSourceIds({ root, bundled }));
-        // 安卓安装包里也要列出网云与汽水；浏览器/桌面构建不列这两家。
+        // 安卓安装包里也要列出汽水；浏览器/桌面构建不列这家。网易云不内置，已由 ANDROID_BUILTIN_EXCLUDED 排除。
         const extraRoots = process.env.FOLIA_BUILD_TARGET === 'capacitor' ? [ANDROID_SOURCES_DIR] : [];
-        if (id === RESOLVED_BUILTIN_MODS) return `export default ${JSON.stringify(builtinModPackages(root, extraRoots))};\n`;
+        if (id === RESOLVED_BUILTIN_MODS) {
+            const packages = builtinModPackages(root, extraRoots)
+                .filter((entry) => !(extraRoots.length > 0 && ANDROID_BUILTIN_EXCLUDED.has(entry.id)));
+            return `export default ${JSON.stringify(packages)};\n`;
+        }
         if (!id.startsWith(RESOLVED_PREFIX)) return null;
         const source = readWebSourcePackage(id.slice(RESOLVED_PREFIX.length), root);
         return `export default ${JSON.stringify(source)};\n`;

@@ -1,4 +1,4 @@
-import type { ModSourceState, ModSourceStatesPayload } from '../types';
+import type { ModRuntimeInfo, ModSourceState, ModSourceStateRow, ModSourceStatesPayload } from '../types';
 import builtinModPackages from 'virtual:folia-builtin-mods';
 import { getStoredString, setStoredString } from '../../stores/storagePrimitives';
 import { writeBuiltinModEnabled } from './androidModPrefs';
@@ -24,12 +24,15 @@ const readStates = (): Record<string, ModSourceState> => {
     }
 };
 
-const readSources = (): ModSourceStatesPayload['sources'] => builtinModPackages.flatMap((entry) => (
+/** 本窗口保存的音源状态；模组列表也读它，用来决定一个源是否注册。 */
+export const readAndroidSourceStates = (): Record<string, ModSourceState> => readStates();
+
+const builtinSourceRows = (states: Record<string, ModSourceState>): ModSourceStateRow[] => builtinModPackages.flatMap((entry) => (
     entry.manifest.sources.map(source => ({
         sourceId: source.id,
         modId: entry.manifest.id,
         tier: 'builtin' as const,
-        state: readStates()[source.id] ?? 'enabled',
+        state: states[source.id] ?? 'enabled',
         name: source.name,
         keepForMatching: source.keepForMatching === true,
         takeover: false,
@@ -37,6 +40,47 @@ const readSources = (): ModSourceStatesPayload['sources'] => builtinModPackages.
         mainState: 'none' as const,
     }))
 ));
+
+const userSourceRows = (
+    mods: readonly ModRuntimeInfo[],
+    states: Record<string, ModSourceState>,
+): ModSourceStateRow[] => mods
+    .filter(mod => mod.tier === 'user')
+    .flatMap(mod => (mod.sources ?? []).map(source => ({
+        sourceId: source.id,
+        modId: mod.id,
+        tier: 'user' as const,
+        state: states[source.id] ?? 'enabled',
+        name: source.name,
+        keepForMatching: source.keepForMatching,
+        takeover: source.takeover,
+        loaded: mod.enabled && (states[source.id] ?? 'enabled') !== 'disabled',
+        mainState: mod.hasMain ? 'ready' as const : 'none' as const,
+    })));
+
+/**
+ * 设置 → 音源用的整张表。用户模组在调用时才经模组桥读取：本模块被模组桥静态引用（读状态），
+ * 静态反向引用会形成循环。
+ */
+const buildSourceStatesPayload = async (): Promise<{
+    states: Record<string, ModSourceState>;
+    sources: ModSourceStateRow[];
+    sourcesOnboarding: boolean;
+}> => {
+    const states = readStates();
+    let userMods: ModRuntimeInfo[] = [];
+    try {
+        const { listAndroidMods } = await import('./androidModsBridge');
+        userMods = (await listAndroidMods()).mods;
+    } catch (error) {
+        console.warn('[Mods] Android: could not read the user mods for the source list', error);
+    }
+    return {
+        states,
+        sources: [...builtinSourceRows(states), ...userSourceRows(userMods, states)],
+        sourcesOnboarding: getStoredString(ONBOARDING_KEY, 'done') === 'pending',
+    };
+};
 
 /**
  * 音源状态表与「内置模组开关」是同一件事的两面：模组窗口的开关写在 builtinModEnabled，
@@ -61,13 +105,11 @@ export const setAndroidSourceStatesForMod = (modId: string, state: ModSourceStat
 };
 
 export const getAndroidSourceStates = async (): Promise<{ ok: boolean } & ModSourceStatesPayload & { hasSourceMods: boolean; sourcesOnboarding: boolean }> => {
-    const states = readStates();
+    const payload = await buildSourceStatesPayload();
     return {
         ok: true,
-        states,
-        sources: readSources(),
+        ...payload,
         hasSourceMods: true,
-        sourcesOnboarding: getStoredString(ONBOARDING_KEY, 'done') === 'pending',
     };
 };
 
@@ -79,13 +121,9 @@ export const subscribeAndroidSourceStates = (listener: (payload: ModSourceStates
     return () => { stateListeners.delete(listener); };
 };
 
-const notifySourceStates = (): void => {
-    const answer = {
-        states: readStates(),
-        sources: readSources(),
-    };
+const notifySourceStates = (payload: ModSourceStatesPayload): void => {
     stateListeners.forEach((listener) => {
-        try { listener(answer); } catch { /* one broken listener must not stop others */ }
+        try { listener(payload); } catch { /* one broken listener must not stop others */ }
     });
 };
 
@@ -95,15 +133,22 @@ export const setAndroidSourceState = async (
 ): Promise<{ ok: boolean; error?: string } & Partial<ModSourceStatesPayload>> => {
     if (!STATE_VALUES.includes(state)) return { ok: false, error: `unknown-source-state:${String(state)}` };
     const entry = builtinModPackages.find(pkg => pkg.manifest.sources.some(source => source.id === sourceId));
-    if (!entry) return { ok: false, error: 'source-not-found' };
     const states = { ...readStates(), [sourceId]: state };
     setStoredString(STATES_KEY, JSON.stringify(states));
-    syncBuiltinModEnabled(entry.manifest.id);
     setStoredString(ONBOARDING_KEY, 'done');
-    const { applyAndroidBuiltinSourceEnabled } = await import('../../services/onlineMusic/web/androidSources');
-    applyAndroidBuiltinSourceEnabled(entry.manifest.id, state !== 'disabled');
-    notifySourceStates();
-    return { ok: true, states, sources: readSources() };
+    if (entry) {
+        syncBuiltinModEnabled(entry.manifest.id);
+        const { applyAndroidBuiltinSourceEnabled } = await import('../../services/onlineMusic/web/androidSources');
+        applyAndroidBuiltinSourceEnabled(entry.manifest.id, state !== 'disabled');
+    } else {
+        const { listAndroidMods } = await import('./androidModsBridge');
+        const owner = (await listAndroidMods()).mods
+            .find(mod => mod.sources?.some(source => source.id === sourceId));
+        if (!owner) return { ok: false, error: 'source-not-found' };
+    }
+    const payload = await buildSourceStatesPayload();
+    notifySourceStates(payload);
+    return { ok: true, ...payload };
 };
 
 export const answerAndroidSourcesOnboarding = async (
@@ -122,5 +167,7 @@ export const answerAndroidSourcesOnboarding = async (
             .map(pkg => pkg.manifest.id)
     )))) syncBuiltinModEnabled(modId);
     setStoredString(ONBOARDING_KEY, 'done');
-    return { ok: true, states, sources: readSources() };
+    const payload = await buildSourceStatesPayload();
+    notifySourceStates(payload);
+    return { ok: true, ...payload };
 };

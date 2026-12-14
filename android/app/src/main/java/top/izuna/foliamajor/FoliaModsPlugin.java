@@ -33,8 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * 安卓端 Folium 模组宿主（仅客户端模组）。
  *
  * 负责模组的安装（zip 或目录选择）、删除、启用状态与内容摘要；client.mjs 的加载与
- * folium API 的接入在 WebView 里进行。main 入口（index.cjs）在 Android 上不受支持：
- * 导入时发现 index.cjs 直接拒绝，并给出原因。
+ * folium API 的接入在 WebView 里进行。main 入口（index.cjs）交给内置的 Node 运行时
+ * （FoliaNodeRuntime）加载与卸载。
  */
 @CapacitorPlugin(name = "FoliaMods")
 public class FoliaModsPlugin extends Plugin {
@@ -84,24 +84,6 @@ public class FoliaModsPlugin extends Plugin {
         }
     }
 
-    /** 清单里必须没有 main 入口；有的话返回原因，安卓不支持主进程模组。 */
-    private static String unsupportedReason(File manifest) {
-        try {
-            byte[] bytes = new byte[(int) Math.min(manifest.length(), 65536)];
-            try (InputStream input = new FileInputStream(manifest)) {
-                int read = 0, n;
-                while (read < bytes.length && (n = input.read(bytes, read, bytes.length - read)) > 0) read += n;
-            }
-            String json = new String(bytes, StandardCharsets.UTF_8);
-            if (json.matches("(?s).*\"main\"\\s*:\\s*\"[^\"]+\".*")) {
-                return "这个模组带有 main（Node 主进程）入口，Android 暂不支持";
-            }
-            return null;
-        } catch (IOException error) {
-            return "mod.json 无法读取: " + error.getMessage();
-        }
-    }
-
     @PluginMethod
     public void list(PluginCall call) {
         JSArray mods = new JSArray();
@@ -123,6 +105,10 @@ public class FoliaModsPlugin extends Plugin {
                         item.put("enabled", enabled(child.getName()));
                         String client = readStringField(manifest, "client");
                         String base = server().baseUrl();
+                        if (!base.isEmpty()) {
+                            // 模组根目录，渲染层据此拼 locales/ 路径（client 可能在子目录里）。
+                            item.put("rootUrl", base + "/" + child.getName() + "/");
+                        }
                         if (client != null && !client.isEmpty() && !base.isEmpty()) {
                             item.put("clientUrl", base + "/" + child.getName() + "/" + client);
                         }
@@ -184,7 +170,7 @@ public class FoliaModsPlugin extends Plugin {
         }).start();
     }
 
-    /** 把 zip 解到临时目录，检查 mod.json 与 main 入口，再整个搬进 mods/<id>。 */
+    /** 把 zip 解到临时目录，检查 mod.json，再整个搬进 mods/<id>。 */
     static String installZip(Context context, Uri uri) throws IOException {
         File staging = new File(context.getCacheDir(), "mod-install-" + System.nanoTime());
         if (!staging.mkdirs()) throw new IOException("could not create a staging directory");
@@ -218,8 +204,6 @@ public class FoliaModsPlugin extends Plugin {
                 }
             }
             if (manifest == null) throw new IOException("the zip has no mod.json");
-            String reason = unsupportedReason(manifest);
-            if (reason != null) throw new IOException(reason);
             File modRoot = manifest.getParentFile();
             String modId = readModId(manifest);
             if (modId == null || modId.isEmpty()) throw new IOException("mod.json has no id");
@@ -231,6 +215,7 @@ public class FoliaModsPlugin extends Plugin {
                 copyRecursive(modRoot, destination);
                 deleteRecursive(modRoot);
             }
+            FoliaNodeRuntime.requestReload(context);
             return modId;
         } finally {
             deleteRecursive(staging);
@@ -261,6 +246,7 @@ public class FoliaModsPlugin extends Plugin {
             return;
         }
         getContext().getSharedPreferences("folia_mods", 0).edit().putBoolean("enabled:" + id, enabled).apply();
+        FoliaNodeRuntime.requestReload(getContext());
         JSObject result = new JSObject();
         result.put("id", id);
         result.put("enabled", enabled);
@@ -285,6 +271,7 @@ public class FoliaModsPlugin extends Plugin {
         File dir = modsDir();
         File target = dir == null ? null : new File(dir, id);
         boolean deleted = target != null && target.isDirectory() && deleteRecursive(target);
+        if (deleted) FoliaNodeRuntime.requestReload(getContext());
         JSObject result = new JSObject();
         result.put("deleted", deleted);
         call.resolve(result);

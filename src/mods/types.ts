@@ -217,6 +217,8 @@ export interface ModRuntimeInfo {
     contexts?: Array<'main' | 'export'> | null;
     /** The folder of the mod's own locale files (manifest `locales`, Folium 2); null without one. */
     locales?: string | null;
+    /** Base URL the `locales` folder hangs under; set where `clientUrl` is not a `folia-mod://` URL (Android). */
+    localesBaseUrl?: string | null;
     sources?: ModSourceInfo[];
     /** Every source of this source mod is disabled: nothing of it runs (plan §5.3). */
     sourcesOff?: boolean;

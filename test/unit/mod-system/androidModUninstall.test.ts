@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // test/unit/mod-system/androidModUninstall.test.ts
@@ -32,6 +34,7 @@ const installedMod = (manifestId = 'user-mod', dir = 'user-mod') => ({
 });
 
 beforeEach(() => {
+    localStorage.clear();
     nativeMods.list.mockReset();
     nativeMods.remove.mockReset();
     nativeMods.setEnabled.mockReset();
@@ -44,6 +47,36 @@ describe('android user mod uninstall', () => {
         const payload = await listAndroidMods();
         const userMod = payload.mods.find((mod) => mod.id === 'user-mod');
         expect(userMod?.uninstallable).toBe(true);
+    });
+
+    it('turns a source mod off when every source is disabled, and keeps its locale root', async () => {
+        localStorage.setItem('mod_community_enabled', 'true');
+        localStorage.setItem('mods_source_states', JSON.stringify({ 'folium.user-mod.lx': 'disabled' }));
+        nativeMods.list.mockResolvedValue({
+            mods: [{
+                ...installedMod(),
+                rootUrl: 'http://127.0.0.1:1234/token/user-mod/',
+                manifest: JSON.stringify({
+                    id: 'user-mod',
+                    name: 'User Mod',
+                    version: '1.0.0',
+                    client: 'client.mjs',
+                    locales: 'locales',
+                    folium: 2,
+                    sources: [{ id: 'lx', name: 'LX' }],
+                }),
+            }],
+        });
+        const payload = await listAndroidMods();
+        const userMod = payload.mods.find((mod) => mod.id === 'user-mod');
+        expect(userMod).toMatchObject({
+            enabled: true,
+            sourcesOff: true,
+            status: 'disabled',
+            clientUrl: null,
+            locales: 'locales',
+            localesBaseUrl: 'http://127.0.0.1:1234/token/user-mod/',
+        });
     });
 
     it('removes the selected native mod and refreshes the list', async () => {

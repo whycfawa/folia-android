@@ -3,13 +3,10 @@ import appleMusicPackage from 'virtual:folia-source/appleMusic';
 import bodianPackage from 'virtual:folia-source/bodian';
 import fnmusicPackage from 'virtual:folia-source/fnmusic';
 import kugouPackage from 'virtual:folia-source/kugou';
-import neteasePackage from 'virtual:folia-source/netease';
 import qqPackage from 'virtual:folia-source/qq';
-import qishuiPackage from 'virtual:folia-source/qishui';
 import spotifyPackage from 'virtual:folia-source/spotify';
 import ytmPackage from 'virtual:folia-source/ytm';
 import { COVER_HOSTS as KUGOU_COVER_HOSTS, createSource as createKugouSource } from '../../../../sources/kugou/core';
-import { createSource as createNeteaseSource } from '../../../../android-sources/netease/core';
 import { PROXIED_COVER_HOSTS, createSource as createQqSource } from '../../../../sources/qq/core';
 import { connectAppleMusicTransport } from '../../../../sources/appleMusic/client/appleMusicTransport';
 import { connectAppleMusicLibraryName } from '../../../../sources/appleMusic/client/appleMusicData';
@@ -18,8 +15,6 @@ import { connectBodianTransport } from '../../../../sources/bodian/client/bodian
 import { createBodianSource } from '../../../../sources/bodian/client/bodianProvider';
 import { connectFnMusicTransport } from '../../../../sources/fnmusic/client/fnmusicTransport';
 import { createFnMusicSource } from '../../../../sources/fnmusic/client/fnmusicProvider';
-import { connectQishuiTransport } from '../../../../android-sources/qishui/client/qishuiTransport';
-import { createQishuiSource } from '../../../../android-sources/qishui/client/qishuiProvider';
 import { connectSpotifyTransport } from '../../../../sources/spotify/client/spotifyTransport';
 import { createSpotifySource } from '../../../../sources/spotify/client/spotifyProvider';
 import { connectYtmTransport } from '../../../../sources/ytm/client/ytmTransport';
@@ -36,8 +31,9 @@ import { readBuiltinModEnabled } from '../../../mods/android/androidModPrefs';
 // 安卓的音源注册（上游 0.8.0：九个平台都搬进了 sources/<id>/ 成了音源模组）。
 // 桌面版由主进程的模组运行时把模组的 client 交给 folium.rpc；安卓没有主进程，走的是网页版那条通道：
 // createSource(env, web) 自己注册（web/<id>.ts 的同一套），请求经 androidBridgeFetch 交给原生内置桥。
-// 三家用 apiBase 通道（网易云、酷狗、QQ）：请求走 androidBridgeFetch → 原生内置桥。
-// 其余六个（Apple Music、Spotify、YouTube Music、汽水、波点、飞牛）在桌面上是「client 经 folium.rpc 问 main」，
+// 两家用 apiBase 通道（酷狗、QQ）：请求走 androidBridgeFetch → 原生内置桥。
+// 网易云不再内置：上游已把它移出安装包，由用户导入 folium-netease（main 入口走内置 Node）。
+// 其余五个（Apple Music、Spotify、YouTube Music、波点、飞牛）在桌面上是「client 经 folium.rpc 问 main」，
 // 安卓没有 main：这些模组的 transport 换成原生插件（window.foliaAppleMusicRequest / FoliaFnMusic /
 // requestYtmOnAndroid / requestFoliaExtension），音源定义仍用模组自己的 create…Source。
 
@@ -47,14 +43,14 @@ type HostCall = <T>(name: string, ...args: unknown[]) => Promise<T>;
 type BridgeAnswer = { __foliaBridgeError?: unknown; message?: unknown };
 
 /**
- * 桥自己已经按 `{ ok, data }` / `{ ok: false, error }` 回答的平台（`src/nativeBridge/api/bodian.js`、`qishui.js`
+ * 桥自己已经按 `{ ok, data }` / `{ ok: false, error }` 回答的平台（`src/nativeBridge/api/bodian.js`
  * 就是照桌面 rpc 的形状写的）。其余平台的桥回的是「原样的数据 + `__foliaBridgeError` 标记」，那是旧的约定。
  *
  * 这两种形状不能再套一层：套了以后客户端读到的 `result.data` 变成整个 `{ ok, data }`，
  * 于是 `(await requestBodian('login_qr_create', { key })).imageUrl` 是 undefined —— 安卓上波点、汽水的二维码
  * 就是这么空白的（`login_qr_key` 拿到的 key 也成了 undefined，后面每一步都跟着坏）。
  */
-const BRIDGE_RESULT_PROVIDERS: ReadonlySet<string> = new Set<FoliaBridgeProvider>(['bodian', 'qishui']);
+const BRIDGE_RESULT_PROVIDERS: ReadonlySet<string> = new Set<FoliaBridgeProvider>(['bodian']);
 
 /** 原生内置桥的失败与旧安卓补丁同口径：没登录、桥不认识这条路、其余算网络。 */
 const extensionCall = (provider: FoliaBridgeProvider): HostCall => async <T>(name: string, ...args: unknown[]) => {
@@ -114,12 +110,6 @@ const nativeWindow = (): NativeWindow | null => (typeof window === 'undefined' ?
 // 封面的地址原样用：安卓的原生 fetch shim 已经把封面 CDN 放进白名单（不经跨域），不需要网页版的歌词代理。
 const passthroughRelay = (url: string): string => url;
 
-/** 网易云：KuGouMusicApi 式的 apiBase 换成本地桥。 */
-const registerNetease = (): string[] => registerFoliumWebSource({
-    package: neteasePackage,
-    create: env => createNeteaseSource({ ...env, web: { apiBase: androidBridgeBase('netease') } }),
-});
-
 /** 酷狗：同一条桥，另外它要 md5（登录参数）与封面地址改写。 */
 const registerKugou = (): string[] => registerFoliumWebSource({
     package: kugouPackage,
@@ -177,19 +167,6 @@ const registerFnMusic = (): string[] => {
     });
 };
 
-/** 汽水：内置桥（nativeBridge/api/qishui.js，LunaOpenSDK 协议）。 */
-const registerQishui = (): string[] => {
-    const call = extensionCall('qishui');
-    return registerFoliumWebSource({
-        package: qishuiPackage,
-        call,
-        create: env => {
-            connectQishuiTransport({ call, error: env.error });
-            return createQishuiSource({ text: key => env.text(key), translate: key => env.translate(key) });
-        },
-    });
-};
-
 /** Spotify：内置桥（nativeBridge/api/spotify.js），登录另走原生 SpotifyAuth。 */
 const registerSpotify = (): string[] => {
     const call = extensionCall('spotify');
@@ -230,13 +207,11 @@ const registerYtm = (): string[] => {
  * 目录名同时是 `virtual:folia-builtin-mods` 里那个 `id`，模组开关按它找注册函数。
  */
 const ANDROID_SOURCE_REGISTRARS: ReadonlyArray<readonly [string, () => string[]]> = [
-    ['netease', registerNetease],
     ['kugou', registerKugou],
     ['qq', registerQq],
     ['bodian', registerBodian],
     ['ytm', registerYtm],
     ['spotify', registerSpotify],
-    ['qishui', registerQishui],
     ['appleMusic', registerAppleMusic],
     ['fnmusic', registerFnMusic],
     ['lxmusic', registerLxMusic],

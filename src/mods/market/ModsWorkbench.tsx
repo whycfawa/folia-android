@@ -19,6 +19,7 @@ import type { ModNotice } from '../manager/ModStorageUsage';
 import { useModMarketStore } from './useModMarketStore';
 import { switchModOn } from './modSwitch';
 import { noteModError } from '../android/androidModDiagnostics';
+import { isAndroidUnsupportedMod } from '../android/androidModSupport';
 import { buildModViewItems, isModOn, isEmptyModsQuery, searchModViewItems, sectionModViewItems, type ModViewItem, type ModsSort } from './marketModel';
 import { parseModsQuery } from './modsQuery';
 import { ModsSidebar } from './ModsSidebar';
@@ -161,9 +162,18 @@ export const ModsWorkbench: React.FC<ModsWorkbenchProps> = ({ classes, isDayligh
         const market = () => useModMarketStore.getState();
         const install = async (modId: string) => {
             const before = useModsStore.getState().mods.find((mod) => mod.id === modId);
-            const answer = await market().install(modId);
             const catalog = market().catalog;
             const name = catalog?.mods.find((entry) => entry.id === modId)?.name ?? catalog?.awesome.find((entry) => entry.id === modId)?.name ?? modId;
+            // 桌面端专属模组在安卓上核心功能不可用：新安装前提示一次（已装过的更新不再重复打扰）。
+            if (!before && isCapacitorAndroid() && isAndroidUnsupportedMod(modId)) {
+                const confirmed = await askConfirm({
+                    title: t('mods.view.unsupportedTitle'),
+                    description: t('mods.view.unsupportedDesc', { name }),
+                    confirmText: t('mods.view.unsupportedInstallAnyway'),
+                });
+                if (!confirmed) return;
+            }
+            const answer = await market().install(modId);
             // An Awesome-Folia entry, once installed from its release, is shown as the installed mod's line.
             if (answer.ok) setActiveKey((key) => (key === `awesome:${modId}` ? `mod:${modId}` : key));
             report(answer, 'install-failed', before ? t('mods.view.updated', { name }) : t('mods.view.installed', { name }));

@@ -15,7 +15,6 @@ import { subscribeSourceDeclarations } from '../../../../../services/onlineMusic
 import { canSourceMatchOnly, knowsWhetherSourceMatchesOnly } from '../../../../../services/onlineMusic/sourceStates';
 import { useDesktopSettingsStore } from '../../../../../stores/useDesktopSettingsStore';
 import { setStatusMessage } from '../../../../../stores/useStatusMessageStore';
-import { IS_ANDROID_WEBVIEW } from '../../../../../utils/platform';
 import { listedUnheldExternalSources } from '../../../../external-sources/externalSourceHolders';
 import { buildSourceNotices, buildSourceRows, SILENT_SOURCE_ERRORS, sourceErrorReason, type SourceNoticeAction } from './sourcesModel';
 
@@ -76,7 +75,8 @@ export const useSourcesSettings = () => {
         ? buildSourceRows(payload.sources, mods, {
             canMatchOnly: canSourceMatchOnly,
             knowsMatchOnly: knowsWhetherSourceMatchesOnly,
-            canClearData: !IS_ANDROID_WEBVIEW,
+            // Android now clears the page store and the Node mod's data through androidModsBridge.clearSourceData.
+            canClearData: true,
             sort: ids => omni.sortSourceIds(ids),
         })
         : []), [payload.sources, mods, registryVersion, declarationsVersion]);
