@@ -131,7 +131,7 @@ describe('the KuGou fallback', () => {
         expect(songs[0]).toEqual({
             id: HASH,
             title: '晴天',
-            artists: [{ id: 'kugou-artist-0', name: '周杰伦', ref: false }],
+            artists: [{ id: '3520', name: '周杰伦' }],
             album: {
                 id: '966846',
                 name: '叶惠美',
