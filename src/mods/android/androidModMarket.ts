@@ -126,6 +126,7 @@ const normalizeAwesome = (entry: unknown): ModAwesomeEntry | null => {
         tags: stringList(item.tags, 24),
         addedAt: text(item.addedAt, 40),
         updatedAt: text(item.updatedAt, 40) ?? text(item.addedAt, 40),
+        download: null,
     };
 };
 

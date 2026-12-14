@@ -2,7 +2,7 @@ import React from 'react';
 import { getColorOsLyricsSupport } from '../../../../platform/foliaColorOsLyrics';
 import { IS_ANDROID_WEBVIEW } from '../../../../utils/platform';
 import { useTranslation } from 'react-i18next';
-import { usePlaybackReportReady, getPlaybackReportSettingProviderId } from '../../../../services/onlineMusic/playbackReportGate';
+import { usePlaybackReportOffered, usePlaybackReportReady, getPlaybackReportSettingProviderId } from '../../../../services/onlineMusic/playbackReportGate';
 import { useAudioSettingsStore, isPlaybackReportEnabled } from '../../../../stores/useAudioSettingsStore';
 import { usePlayerChromeSettingsStore } from '../../../../stores/usePlayerChromeSettingsStore';
 import { useStageSettingsStore } from '../../../../stores/useStageSettingsStore';
@@ -41,6 +41,8 @@ const IntegrationPage: React.FC = () => {
         if (!IS_ANDROID_WEBVIEW) return;
         void getColorOsLyricsSupport().then(result => setColorOsSupport({ supported: result.supported, colorOsMajor: result.colorOsMajor }));
     }, []);
+    // No source takes listening reports (none registered that declares them): the row is not drawn (plan §7.1).
+    const scrobbleOffered = usePlaybackReportOffered();
     // The setting is stored per source (Folium 2.0 S1); the one row is the setting of the source that takes reports.
     const scrobbleSourceId = getPlaybackReportSettingProviderId();
     const scrobbleEnabled = useAudioSettingsStore(state => isPlaybackReportEnabled(state, scrobbleSourceId));
@@ -82,13 +84,15 @@ const IntegrationPage: React.FC = () => {
                         )}
                     </Row>
                 )}
-                <Row
-                    option={O.scrobble}
-                    hint={t(canScrobble ? 'options.neteaseScrobbleDesc' : 'options.neteaseScrobbleSignInHint')}
-                    disabled={!canScrobble}
-                >
-                    <Toggle checked={scrobbleEnabled} onChange={setScrobbleEnabled} />
-                </Row>
+                {scrobbleOffered && (
+                    <Row
+                        option={O.scrobble}
+                        hint={t(canScrobble ? 'options.neteaseScrobbleDesc' : 'options.neteaseScrobbleSignInHint')}
+                        disabled={!canScrobble}
+                    >
+                        <Toggle checked={scrobbleEnabled} onChange={setScrobbleEnabled} />
+                    </Row>
+                )}
             </Group>
 
             <Group def={STREAMING}>

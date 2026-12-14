@@ -51,7 +51,7 @@ App / ThemePark / VisPlayground / OBS source
 1. `foo/entry.tsx`：默认导出 `defineVisualizer({...})`（`definition.ts`）。必填 `mode: 'foo'`、`order`（在选择器里的先后）、`labelKey: 'ui.visualizerFoo'`、`labelFallback`、`previewSeed`、`previewStartOffset`、`render`。renderer 用 `React.lazy` 包起来：registry 用 eager glob 读所有 entry，静态 import 会让碰到 visualizer 设置的模块都拉进全部 renderer。可以照 `still/entry.tsx`（没有设置）或 `lumiere/entry.tsx`（设置面板在自己目录里）写。
 2. 把 `'foo'` 加进 `src/types/visualizerModes.ts` 的 `BUILTIN_VISUALIZER_MODES`。漏了的话：启动时 `registry.tsx` 抛错；`src/stores/visualizerSettingsPersistence.ts` 把存着的 `foo` 读回成 `classic`；OBS 链接里写的 `foo` 被忽略（`src/utils/obsWebAppearance.ts`）。
 3. 切到这个样式的命令和小图标：写在 `entry.tsx` 的 `command`（title、description、keywords）和 `glyph` 里，命令清单按 registry 生成，命令 id 是 `visualizer-foo`。
-4. 文案，三份语言文件 `src/i18n/locales/en.ts`、`zh-CN.ts`、`in.ts` 都加：`ui.visualizerFoo`，和 `commandPalette.commands.visualizer-foo` 的 `title`、`description`。缺一份 `test/unit/command-palette/commandRegistryContract.test.ts` 就失败；关键词写英文和中文，不要手写拼音（同一个测试会拦）。这个测试的命令顺序快照会多一条，确认只多了 `visualizer-foo` 后更新快照。
+4. 文案，`src/i18n/locales/` 下每个语言文件都加：`ui.visualizerFoo`，和 `commandPalette.commands.visualizer-foo` 的 `title`、`description`。缺一份 `test/unit/command-palette/commandRegistryContract.test.ts` 就失败；关键词写英文和中文，不要手写拼音（同一个测试会拦）。这个测试的命令顺序快照会多一条，确认只多了 `visualizer-foo` 后更新快照。
 5. 性能测量：`dev/perf/scenarios.mjs` 的 `STYLES` 加一行 `[id, 显示名, 怎么画]`，就有了测量场景 `style-foo` 和换歌的比对图 `songchange-foo`（见 `dev/perf/README.md` 的 Adding a scenario）。
 
 ### 启动慢时
@@ -76,7 +76,7 @@ App / ThemePark / VisPlayground / OBS source
 1. `foo/tuning.ts`：默认导出 `defineVisualizerTuning({...})`（`tuningDefinition.ts`），写 `mode`、`defaults`、store 里的三个字段名（`settingsKey`、`settingsSetterKey`、`settingsResetterKey`）和 `storage`（存储键 `key`、`read`、`merge`，可选 `resetNotice`）。再用 `declare module '../tuningDefinition'` 把三个字段的类型加进 `VisualizerTuningSettings`（照 `tilt/tuning.ts` 开头那几行）。存储键发布后不能改名。
 2. tuning 的类型和默认值放在 `foo/` 里（例如 `foo/types.ts`）。现有样式的写在 `src/types.ts`（`TiltTuning`、`DEFAULT_TILT_TUNING`），那是按功能放之前的放法。
 3. 渲染器拿 tuning：在 `entry.tsx` 里用 `tuning.ts` 默认导出的 `read(props.visualizerTunings)` 取，这样不用给 `definition.ts` 加 prop，`apply` 也不用写。现有样式用 `apply` 把 tuning 放到一个具名 prop 上，那要在 `VisualizerSharedProps` 里加字段。
-4. 设置面板：`foo/FooSettingsPanel.tsx`，用设置窗口的共用控件（`src/components/modal/settings/kit`）画，在 `entry.tsx` 的 `renderSettingsPanel` 挂上（照 `pendolo/PendoloSettingsPanel.tsx`、`lumiere/LumiereSettingsPanel.tsx`）。新样式的面板不要再加进 `settingsPanels.tsx`。面板里每组的标题键（`SettingsGroupDef` 的 `titleKey`，现有的放在 `options.` 下，例如 `options.tiltSettings`）和 `resetNotice` 的键（现有的叫 `notifications.<样式>Reset`）三份语言文件都要写。
+4. 设置面板：`foo/FooSettingsPanel.tsx`，用设置窗口的共用控件（`src/components/modal/settings/kit`）画，在 `entry.tsx` 的 `renderSettingsPanel` 挂上（照 `pendolo/PendoloSettingsPanel.tsx`、`lumiere/LumiereSettingsPanel.tsx`）。新样式的面板不要再加进 `settingsPanels.tsx`。面板里每组的标题键（`SettingsGroupDef` 的 `titleKey`，现有的放在 `options.` 下，例如 `options.tiltSettings`）和 `resetNotice` 的键（现有的叫 `notifications.<样式>Reset`）每个语言文件都要写。
 5. 播放面板的快捷参数（可选）：在 `entry.tsx` 的 `renderQuickControls` 挂上常调的几项，它拿到的是已保存的 tuning 和立刻保存的 `onTuningChange`。开关用 `src/components/shared/QuickControlChip.tsx` 的 `QuickControlToggle`（图标），几项里轮换用 `QuickControlChip`（写当前值），标签沿用设置面板里的键。面板把它们放在歌词样式那一行下面；没有就不出这一行。
 6. 测试里钉住已存数据的两处要跟着改：`test/unit/visualizer/storedSettingsPins.test.ts`（把新键加进它的 `CURRENT` 和 `DEFAULTS`，钉住读写结果；它的快照会多出新样式的 tuning）和 `test/unit/stores/storeContract.test.ts`（存储键快照会多一个键）。确认多出来的只有新样式的东西后再更新快照。
 
@@ -286,6 +286,20 @@ Visualizer 消费已解析的 `LyricData` / `Line` / `Word`，不负责解析 `.
 - `hanabiScreenBloom.ts`：全屏辉光。运行时在整个场景层（所有段落场景，不含夜空底与片尾卡）上挂一个共享 bloom（`pixi/bloomFilter.ts`，滤镜区域固定为整个画面、分辨率 `inherit`），强度 = 整体辉光（tuning `bloom`，默认 0.8）+ 副歌辉光（tuning `chorusBloom`，默认 1.3）× 副歌权重；副歌时段由编译时按歌词行的 `isChorus` 并出来（`program.chorus`，相邻副歌行合并，空隙 < 1.5 秒也合并），前后平滑亮起、收回；强度为 0 时摘掉 filter。两项都是每帧现读的字段，拖滑块不重建场景
 - `hanabiBeatFx.ts`：智能动感模式的两个效果。「随拍开花」按节拍表在夜空上半部每拍开一朵小烟花，小节第一拍提前升空、正好在拍上开大的，重音越强开得越大、没有节奏的小节不开；运行时把节拍表交给在画的场景，场景按拍的时刻把烟花放进那时所在的镜头（跟着上升、旋转）。「随拍推镜」把拍的包络套在整个场景层上（以画面中心推近、左右轻摆）。静态模式、仅显示歌词文字时都不放
 - 歌词字号由每个预设的文字区决定，通用字号设置只影响底部字幕
+
+### Tune
+
+调谐：字符画场景（星空飞行、山坡、小屋、雪地营火四个场景，按歌的种子挑一个，换歌时用扫描线溶解过去）里走着一个像素角色，歌词是像素字体拼成的横幅，从右往左漂过画面上方。快速定位：
+
+- `tune/VisualizerTune.tsx`：React shell / subtitle；`runtime.ts`：Pixi runtime（WebGL only，建一次、换歌就地交接）。两种帧率：场景和角色按 `SCENE_FPS`（30）重画、整格移动，是字符终端的质感；歌词横幅是 sprite，每个显示帧按小数格位置平移，跟随全局限帧。低帧率整格挪动的歌词看着晕，所以只有歌词走显示帧率。
+- `grid.ts`：一格一个 RGBA 像素的字符网格（R 字符码、G 亮度、B 强调色比例），`display.ts` 用一个全屏四边形 + 等宽字符图集把它画出来；纸色和墨色取主题的背景色和主色，纸色亮时强调色压暗。
+- `scenes.ts` + `landscape.ts`：四个场景；`stage.ts`：角色在世界里的站位脚本、镜头跟随、四帧步态（按走过的距离换帧，脚不打滑；角色和镜头都按整格走，免得角色随镜头前滑后弹）。
+- `actor.ts` + `portraits.ts`：48 × 48 的角色像素画（原版和七个拟人角色），每个场景帧画一次再贴成 sprite；`decorations.ts`：拟人角色各自的场景装饰（强调色）。设置面板（`TuneSettingsPanel.tsx`）的头像也用 `paintActor` 画，不起 Pixi。
+- `mood.ts`：角色随音乐和歌词的姿势（纯函数状态机，每个场景帧算一次）。在站着的停留点（listen、look）按拍点头或踏步、高能段重拍跳、唱重复的句子（多半是副歌）挥手、间奏或安静时坐下、一句开唱时抬眼、间奏后第一句指向歌词；别的停留点只叠点头和抬眼，走路遇到真的安静会停步（最多 12 s）。拍子来自节拍效果「角色随拍」（`tune.actorBeat`）开着时的 beat_this 节拍表，相位按节拍表的时钟（听到的时间）算；关着时按低音的起音估。姿势至少保持 1.5 s、在拍上换，坐和站、起跳和落地之间夹一帧半蹲；平缓主题不跳不挥手，静态模式不动。有形式化模型 `test/formal/tuneMood.model.test.ts`。
+- `pet.ts` + `tricks.ts` + `props.ts` + `effects.ts`：音乐和歌词之外的「桌宠」小动作。`pet.ts` 是调度（纯数据、和角色无关）：闲着时按权重随机挑一个（伸懒腰、打哈欠、晃腿、看书、喝东西、吹泡泡、悠悠球、纸飞机、追蝴蝶、摆弄场景物件……，`TRICKS` 里 weight 不为 0 的），每个有自己的长短和冷却，最近三个不重复（只剩这三个能做时只避开上一个），两个之间隔 4–10 s；唱到带关键字的一句（雨、星、花、猫、雪、月、风、心、太阳、鸟、梦、夜、茶、书、舞、再见、光、海，中日英越印尼几种写法，拉丁字母的按整词）拿出对应的道具（汉字按 `except` 排开常用词，短假名不收），全局 25 s、同一个 90 s 冷却，一句最多一次、取这一句里第一个此刻做得了的、只等到这一句唱完。优先级：音乐的动作（跳、挥手、指歌词）> 关键字 > 闲置 > 点头踏步；音乐的动作一来，正在做的在 0.3 s 的收尾里放下。每个小动作要的身体（`need`：脚、手、只动头）由停留点决定，飞行和喝茶、烤火这类只做头部的；剩下的时间放不下就不挑。平缓主题只做标了 `calm` 的、慢一半，静态模式什么都不做。角色偏好是可选的 `PREFERENCES` 权重表，新角色不用写。`tricks.ts` 把小动作叠成姿势（通用骨架：手的十来种位置、眼睛、嘴、踢脚、转身），进出都过一帧放下手 / 半蹲；`props.ts` 在角色图上画小道具（书、杯子、伞、猫、墨镜、鸟……），位置取 `paintPose` 交回的身体锚点（头顶、眼、嘴、手、地面），所以每个角色都对得上；`effects.ts` 把冒出来的东西（Z、音符、泡泡、纸飞机、蝴蝶、雨点、星星、风筝、心、萤火虫，摆弄场景时唱机转快、路灯闪、小屋亮灯冒烟）画进字符网格。每个场景的站位脚本里有一两个专给小动作的空停留点（listen、look）。DEV 下 `__tuneDebug.trick('umbrella')` 立刻做一个。有形式化模型 `test/formal/tunePet.model.test.ts`。
+- `keywords.ts`：主题关键字（wordColors）在歌词横幅上着色，匹配规则同 `wordColoring.ts`；颜色和纸色对比度不够时按 OKLCH 调亮度、色相不变。tuning 的 `keywordColors` 关掉就全是墨色。`shownScene.ts`：「自动」时正在画哪个场景，给控制栏的「切换场景」用（播放页的优先于样式预览的）。
+- `lyrics.ts`：像素字体（`fonts/` 里的 FPX 位图，`pixelFont` 只解码用到的字）→ 横幅。宽过画面的一句在空格或 CJK 字间折成几条（`wrapLine`，不在收尾标点前折）；`planLyrics` 给每条排车道和出场时间（同一车道不追尾），能放下的一条开唱时整条在画面里，车道排得晚的开唱后 0.6 秒内平滑追进来；歌有和声行时（共享的 `VisualizerHarmonyOverlay`）车道从和声行下面开始。`layoutLyrics` 是纯时间函数，拖进度也对；`clearLyrics` 在网格里清出横幅底下的一条，`lyricLayer.ts` 画横幅 sprite。
+- 字体：Fusion Pixel Font 10px（合并 Ark Pixel、Galmuri、BoutiqueBitmap9x9），SIL OFL 1.1，许可证全文在 `public/licenses/tune/`（随产物发出），转换说明在 `tune/fonts/README.md`。字体文件是单独的资源，切到调谐时才读。
 
 ### Machi
 

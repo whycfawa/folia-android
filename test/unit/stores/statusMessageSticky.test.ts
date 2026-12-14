@@ -26,7 +26,7 @@ const message = () => useStatusMessageStore.getState().message;
 
 describe('the sticky skip prompt', () => {
     beforeEach(() => {
-        useStatusMessageStore.setState({ message: null, held: false });
+        useStatusMessageStore.setState({ message: null });
     });
 
     it('is not taken away by an ordinary clear', () => {

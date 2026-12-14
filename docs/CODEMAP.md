@@ -57,6 +57,8 @@
 | 64+ | `src/types/hifi.ts` |
 | 64+ | `src/utils/lyrics/renderHints.ts` |
 | 32+ | `dev/probes/definition.ts` |
+| 32+ | `src/components/app/playback/currentSong.ts` |
+| 32+ | `src/components/command-palette/commandFactories.ts` |
 | 32+ | `src/components/command-palette/commandRegistry.ts` |
 | 32+ | `src/components/modal/settings/kit/kitTheme.ts` |
 | 32+ | `src/components/modal/settings/kit/motion.ts` |
@@ -82,6 +84,7 @@
 | 32+ | `src/mods/runtime/status.ts` |
 | 32+ | `src/services/appDatabase.ts` |
 | 32+ | `src/services/baseThemes.ts` |
+| 32+ | `src/services/beatFx/beatEffects.ts` |
 | 32+ | `src/services/navidromeService.ts` |
 | 32+ | `src/services/onlineMusic/failure/onlineFailureCase.ts` |
 | 32+ | `src/stores/motionSignals.ts` |
@@ -94,11 +97,13 @@
 | 32+ | `src/types/foliaPlaylist.ts` |
 | 32+ | `src/types/localLibrary.ts` |
 | 32+ | `src/types/navidrome.ts` |
+| 32+ | `src/types/remoteControl.ts` |
 | 32+ | `src/utils/colorMix.ts` |
 | 32+ | `src/utils/coverUrl.ts` |
 | 32+ | `src/utils/fontStacks.ts` |
 | 32+ | `src/utils/lyricRenderQuality.ts` |
 | 32+ | `src/utils/lyrics/graphemeTiming.ts` |
+| 32+ | `src/utils/lyrics/lyricSources.ts` |
 | 32+ | `src/utils/lyrics/parserCore.ts` |
 | 32+ | `test/component/fixtures.ts` |
 
@@ -294,6 +299,7 @@
 - `src/components/visualizer/still/entry.tsx`
 - `src/components/visualizer/tempera/entry.tsx`
 - `src/components/visualizer/tilt/entry.tsx`
+- `src/components/visualizer/tune/entry.tsx`
 
 ### `src/components/visualizer/tuningRegistry.ts`
 
@@ -319,6 +325,7 @@
 - `src/components/visualizer/sonnet/tuning.ts`
 - `src/components/visualizer/tempera/tuning.ts`
 - `src/components/visualizer/tilt/tuning.ts`
+- `src/components/visualizer/tune/tuning.ts`
 
 ### `src/library/registry.ts`
 
@@ -345,6 +352,7 @@
 - `src/components/visualizer/sonnet/tuning.ts`
 - `src/components/visualizer/tempera/tuning.ts`
 - `src/components/visualizer/tilt/tuning.ts`
+- `src/components/visualizer/tune/tuning.ts`
 
 ## 分层边界违规
 

@@ -1684,7 +1684,7 @@ Omni 已经有的能力（搜索、歌词、歌单、喜爱……）用 Omni；�
 [folium.omni](#foliumomni17)，不要用 `platform.raw` 读。
 
 清单选用 `"experimental": ["platform.raw"]`，再声明 `platform.<平台>.read`；要调改动账号内容的接口还要 `platform.<平台>.write`（见[权限表](#清单modjson)）。
-平台 id 就是 Omni provider id，目前只有 `netease` 能直通。
+平台 id 就是 Omni provider id；音源声明了 `raw@1` 的平台才能直通（见 [`docs/folium/sources.md`](../docs/folium/sources.md)），仓库里随包的音源目前都没有声明。下面的例子用 `netease`，它由外部音源模组接管。
 
 ```js
 const platform = folium.experimental['platform.raw'];
@@ -1695,8 +1695,8 @@ const { body, accountKey } = await platform.request('netease', 'user_record', { 
 - **为什么不是裸转发**：后端带着用户的会话，任意转发等于把 cookie 交出去，模组就能删歌单、改资料。所以请求仍然经过 Omni，
   由平台的 provider 补上会话后发出，模组碰不到凭据。
 - **`describe(providerId)`** 不需要权限，说这个平台能不能直通，以及后端库的名字和版本（取自包本身，随宿主更新）。
-- **`endpoint`** 是钉住的后端库自己的模块名（网易云：`@neteasecloudmusicapienhanced/api` 的 `module/` 下的文件名，如 `user_record`、`listen_data_total`）。
-  哪些能调由平台自己的分类表决定（网易云的在 `sources/netease/core/neteaseRaw.ts`）：
+- **`endpoint`** 是钉住的后端库自己的接口名（如 `user_record`、`listen_data_total`）。
+  哪些能调由平台自己的分类表决定（音源 `raw@1` 的接口表）：
   - 读接口要 `read`：听歌记录与听歌足迹、用户资料与关注、歌曲、歌单、专辑、歌手、排行榜、搜索、推荐等；
   - 写接口另要 `write`：点赞、歌单增删歌和改名、收藏、关注、听歌上报、签到等；
   - 永远拒绝：登录、注册、验证码、会话刷新、账号与绑定、设备、改资料，以及能把任意请求转发出去或解密流量的模块；
@@ -1765,6 +1765,12 @@ const { body, accountKey } = await platform.request('netease', 'user_record', { 
   旧名字和现在的写法见 API 参考的[仍可用的旧名字](../docs/folium/api.md#仍可用的旧名字)，`npm run folium:check` 也会列出来。
 - 模组停掉之后，它原来那个 `folium` 对象的 `register` 和 `events.on` 不再生效；挂载结束之后经 `ctx` 订的监听同样不再生效。
 - 监听属于订阅它的那一次挂载：同一个函数在两处挂载里各订一次，每次变化各调用一次。
+
+**Folium 2.2 的变化**（只加不改，为 2.1 写的模组不用改）：
+
+- 音源模组的 `lyrics@1` 加一个可选成员 `getArtistAliases(songs)`：按歌手 id 答这些歌的歌手在音源资料里登记的别名（原文名、外文名），
+  宿主跨源配歌词、配信息时，用它让写法不同的同一位歌手对上。别名只取歌手自己的资料，不读歌的简介、歌词、专辑名。
+  不写它的音源宿主不问；2.1 及更早的宿主不认它，写了也照常加载。见 [sources.md](../docs/folium/sources.md) 的「歌手别名」。
 
 **Folium 2.1 的变化**（只加不改，为 2.0 写的模组不用改）：
 

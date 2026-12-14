@@ -445,8 +445,8 @@ describe('buildImportPlan', () => {
     });
 
     describe('webpage backgrounds', () => {
-        const a = { id: 'a', url: 'https://a.example/', note: 'a' };
-        const b = { id: 'b', url: 'https://b.example/', note: 'b' };
+        const a = { id: 'a', kind: 'url' as const, url: 'https://a.example/', note: 'a' };
+        const b = { id: 'b', kind: 'url' as const, url: 'https://b.example/', note: 'b' };
 
         // The apply path merges by id. Diffing against the incoming array would count items that
         // never appear -- "2 -> 1" while three end up stored.

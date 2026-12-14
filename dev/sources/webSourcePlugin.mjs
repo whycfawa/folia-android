@@ -18,6 +18,8 @@ import { listSourceIds, selectSourceIds } from './selection.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SOURCES_DIR = path.resolve(HERE, '../../sources');
+// 网易云与汽水只随安卓版走：上游桌面版已把它们移出 sources/，安卓仍在 WebView 里注册这两家。
+const ANDROID_SOURCES_DIR = path.resolve(HERE, '../../android-sources');
 const WEB_DIR = path.resolve(HERE, '../../src/services/onlineMusic/web');
 const { BUILTIN_SOURCE_IDS } = createRequire(import.meta.url)('../../electron/modSystem/builtinSources.cjs');
 
@@ -45,9 +47,12 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 /** 一个音源目录的 `{ manifest, locales }`；目录或 mod.json 不在时报错（写错了 id 是构建错误）。 */
 export const readWebSourcePackage = (id, root = SOURCES_DIR) => {
     if (!SOURCE_ID.test(id)) throw new Error(`[folia-source] ${id} 不是音源目录名`);
-    const dir = path.join(root, id);
+    // 安卓专属音源放在 android-sources/，桌面的 sources/ 里没有；两边都找不到才是真的写错。
+    const dir = [root, ANDROID_SOURCES_DIR]
+        .map((base) => path.join(base, id))
+        .find((candidate) => fs.existsSync(path.join(candidate, 'mod.json'))) ?? path.join(root, id);
     const manifestFile = path.join(dir, 'mod.json');
-    if (!fs.existsSync(manifestFile)) throw new Error(`[folia-source] sources/${id}/mod.json 不存在`);
+    if (!fs.existsSync(manifestFile)) throw new Error(`[folia-source] sources/${id}/mod.json 与 android-sources/${id}/mod.json 都不存在`);
     const manifest = readJson(manifestFile);
     const localeDir = path.join(dir, typeof manifest.locales === 'string' ? manifest.locales : 'locales');
     const locales = {};
@@ -68,11 +73,22 @@ export const readWebSourcePackage = (id, root = SOURCES_DIR) => {
  * `manifest.id` 才是模组 id（Apple Music 的目录叫 appleMusic、模组 id 是 apple-music）。
  * 按目录名排序：结果稳定，界面不会因为文件系统顺序抖。
  */
-export const builtinModPackages = (root = SOURCES_DIR) => fs.readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && SOURCE_ID.test(entry.name))
-    .filter((entry) => fs.existsSync(path.join(root, entry.name, 'mod.json')))
-    .sort((left, right) => left.name.localeCompare(right.name))
-    .map((entry) => ({ id: entry.name, manifest: readWebSourcePackage(entry.name, root).manifest }));
+export const builtinModPackages = (root = SOURCES_DIR, extraRoots = []) => {
+    const packages = new Map();
+    for (const base of [root, ...extraRoots]) {
+        if (!fs.existsSync(base)) continue;
+        for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+            if (!entry.isDirectory() || !SOURCE_ID.test(entry.name)) continue;
+            if (!fs.existsSync(path.join(base, entry.name, 'mod.json'))) continue;
+            if (!packages.has(entry.name)) {
+                packages.set(entry.name, readWebSourcePackage(entry.name, base).manifest);
+            }
+        }
+    }
+    return [...packages.entries()]
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([id, manifest]) => ({ id, manifest }));
+};
 
 /**
  * 网页版带的平台：有 core 和网页版文件（`webDir`/<id>.ts）的音源目录里 `bundled`（缺省读 FOLIA_BUNDLED_SOURCES）选中的，
@@ -105,22 +121,26 @@ export const webSourcePlugin = ({ root = SOURCES_DIR, bundled = process.env.FOLI
     },
     load(id) {
         if (id === RESOLVED_WEB_SOURCES) return webSourcesModuleCode(webSourceIds({ root, bundled }));
-        if (id === RESOLVED_BUILTIN_MODS) return `export default ${JSON.stringify(builtinModPackages(root))};\n`;
+        // 安卓安装包里也要列出网云与汽水；浏览器/桌面构建不列这两家。
+        const extraRoots = process.env.FOLIA_BUILD_TARGET === 'capacitor' ? [ANDROID_SOURCES_DIR] : [];
+        if (id === RESOLVED_BUILTIN_MODS) return `export default ${JSON.stringify(builtinModPackages(root, extraRoots))};\n`;
         if (!id.startsWith(RESOLVED_PREFIX)) return null;
         const source = readWebSourcePackage(id.slice(RESOLVED_PREFIX.length), root);
         return `export default ${JSON.stringify(source)};\n`;
     },
     // 开发版里改了某个音源的 mod.json 或语言表：它的虚拟模块失效，页面整页重载（sources/ 在项目根下，Vite 本来就盯着）。
     configureServer(server) {
-        server.watcher.on('change', (changed) => {
-            const relative = path.relative(root, changed).split(path.sep);
-            if (relative.length < 2 || relative[0].startsWith('..')) return;
-            if (relative[1] !== 'mod.json' && !(relative.length === 3 && relative[2].endsWith('.json'))) return;
-            const module = server.moduleGraph.getModuleById(`${RESOLVED_PREFIX}${relative[0]}`);
-            if (!module) return;
-            server.moduleGraph.invalidateModule(module);
-            server.ws.send({ type: 'full-reload' });
-        });
+        for (const base of [root, ANDROID_SOURCES_DIR]) {
+            server.watcher.on('change', (changed) => {
+                const relative = path.relative(base, changed).split(path.sep);
+                if (relative.length < 2 || relative[0].startsWith('..')) return;
+                if (relative[1] !== 'mod.json' && !(relative.length === 3 && relative[2].endsWith('.json'))) return;
+                const module = server.moduleGraph.getModuleById(`${RESOLVED_PREFIX}${relative[0]}`);
+                if (!module) return;
+                server.moduleGraph.invalidateModule(module);
+                server.ws.send({ type: 'full-reload' });
+            });
+        }
     },
 });
 

@@ -65,7 +65,7 @@ import { dispatchSearchTrackAction } from '../../search/searchTrackActions';
 import { createLocalSearchCollectionsReader } from '../../search/localSearchCollections';
 import { playbackFade } from '../../../../services/playbackFade';
 import { getProviderSongMetadata } from '../../../../services/onlineMusic/songMetadata';
-import { setStatusMessage as setStatusMsg, clearStatusMessage, useStatusMessageStore, beginStatusLoading, completeStatusLoading, failStatusLoading, cancelStatusLoading, reviseStatusLoading, withStatusLoadingResult } from '../../../../stores/useStatusMessageStore';
+import { setStatusMessage as setStatusMsg, beginStatusLoading, completeStatusLoading, failStatusLoading, cancelStatusLoading, reviseStatusLoading, withStatusLoadingResult, dismissStatusChannel, updateStatusChannel, sayStatusResult, settleWaitingStatusLoaders, keepOwnLoadedCard } from '../../../../stores/useStatusMessageStore';
 import { setAudioSrc, setCachedCoverUrl, setCurrentLineIndex, setCurrentSong, setDuration, setIsFmMode, setPlayQueue, setPlayerState, startLoadingToPlay, usePlaybackStore } from '../../../../stores/usePlaybackStore';
 import { askedSongKeyRef, askForSong, keepSongsOfProvidersStanding, playsDroppedSoFar, providerDropsSoFar, providerPlaysDroppedSoFar, showSong, startOfAskedSong, startPlay, withdrawAsk } from '../currentSong';
 import { personalFmEndingsSoFar } from '../personalFmEndings';
@@ -203,6 +203,13 @@ const pauseWhatIsSounding = (audio: HTMLAudioElement | null) => {
     if (isExternalRoute()) yieldExternalPlayback('the song stops');
 };
 
+// What a play ends with (its failure, a stop): the card of the song being started, in place of its loader,
+// whose strokes morph into the result. `loading`: the play's own loader, which no longer shows if it still
+// waits (without it, no loader waiting in the channel shows any more); see sayStatusResult.
+const sayPlaybackResult = (message: StatusMessage, loading?: StatusMessage | null) => {
+    sayStatusResult({ ...message, channel: 'playback-load' }, loading);
+};
+
 // A sign-in that has run out comes with the button that opens the sign-in window for that platform.
 // An account the platform will not play for, where the platform has a setup checklist (another way to
 // play, for one), comes with the button that opens that checklist; so does a source not set up yet.
@@ -217,7 +224,7 @@ const withSignInAction = (
             ...said,
             actionLabel: t('failure.signIn'),
             onAction: () => {
-                clearStatusMessage(true);
+                dismissStatusChannel('playback-load');
                 openLoginWindow(signInTo);
             },
         };
@@ -227,7 +234,7 @@ const withSignInAction = (
         ...said,
         actionLabel: t('failure.openSetup'),
         onAction: () => {
-            clearStatusMessage(true);
+            dismissStatusChannel('playback-load');
             openLoginWindow(setUp, null, 'setup');
         },
     } : said;
@@ -382,9 +389,9 @@ export function usePlaybackQueueController({
 
         if (changed && affectedSongs.length > 0 && !options?.suppressToast) {
             if (addBehavior === 'next') {
-                setStatusMsg({ type: 'success', text: t('status.added_to_next_play'), nonce: Date.now(), durationMs: 1200 });
+                setStatusMsg({ type: 'success', text: t('status.added_to_next_play'), channel: 'queue-edit', durationMs: 1200 });
             } else {
-                setStatusMsg({ type: 'success', text: t('status.added_to_play_queue'), nonce: Date.now(), durationMs: 1200 });
+                setStatusMsg({ type: 'success', text: t('status.added_to_play_queue'), channel: 'queue-edit', durationMs: 1200 });
             }
         }
 
@@ -413,10 +420,15 @@ export function usePlaybackQueueController({
         return appendOnlineSongsToMainQueue(songs, options).affectedCount;
     }, [appendOnlineSongsToMainQueue]);
 
+    // The running count's own card, closed with its timers: a count that stopped never stays on screen.
+    const closeSkipCardRef = useRef<(() => void) | null>(null);
     const clearPendingUnavailableSkip = useCallback(() => {
         // The prompt this count belonged to is over: a timer that still fires must not skip later.
         pendingUnavailableSkipNonceRef.current = 0;
         pendingUnavailableSkipSongKeyRef.current = null;
+        const closeCard = closeSkipCardRef.current;
+        closeSkipCardRef.current = null;
+        closeCard?.();
         if (pendingUnavailableSkipTimerRef.current !== null) {
             window.clearTimeout(pendingUnavailableSkipTimerRef.current);
             pendingUnavailableSkipTimerRef.current = null;
@@ -494,25 +506,33 @@ export function usePlaybackQueueController({
         let remainingSeconds = Math.ceil(UNAVAILABLE_SKIP_CONFIRM_TIMEOUT_MS / 1000);
         pendingUnavailableSkipNonceRef.current = nonce;
         pendingUnavailableSkipSongKeyRef.current = failedSongKey ?? null;
+        // Only this count's own card closes: another that took its place meanwhile stays. Closed whenever
+        // its timers stop (clearPendingUnavailableSkip), so a later result is not kept off by a dead count.
+        let running = true;
+        const closeOwnCard = () => {
+            running = false;
+            updateStatusChannel('playback-load', current => (current === lastBuilt ? null : current));
+        };
         const skip = () => {
             // Only this countdown's own end acts: a prompt put up since has its own timer.
             if (pendingUnavailableSkipNonceRef.current !== nonce) return;
             clearPendingUnavailableSkipFor(nonce);
-            clearStatusMessage(true);
             onSkip();
         };
         const cancel = () => {
             if (pendingUnavailableSkipNonceRef.current !== nonce) return;
             clearPendingUnavailableSkipFor(nonce);
-            clearStatusMessage(true);
             onCancel?.();
         };
-        const resultMessage = withStatusLoadingResult(said);
+        // A loader still waiting in the channel would cover the countdown, its buttons with it.
+        settleWaitingStatusLoaders('playback-load');
+        const resultMessage = withStatusLoadingResult({ ...said, channel: 'playback-load' });
         const buildMessage = (seconds: number): StatusMessage => ({
             ...resultMessage,
+            channel: 'playback-load',
             nonce,
             sticky: true,
-            countdown: { text: t('failure.skipCountdown', { seconds }), seconds, totalMs: UNAVAILABLE_SKIP_CONFIRM_TIMEOUT_MS },
+            countdown: { text: t('failure.skipCountdown', { seconds }), seconds, totalMs: UNAVAILABLE_SKIP_CONFIRM_TIMEOUT_MS, isRunning: () => running },
             persistent: true,
             actionLabel: t('status.skipUnavailableAction'),
             cancelLabel: t('status.cancel'),
@@ -522,6 +542,7 @@ export function usePlaybackQueueController({
 
         let lastBuilt = buildMessage(remainingSeconds);
         setStatusMsg(lastBuilt);
+        closeSkipCardRef.current = closeOwnCard;
         pendingUnavailableSkipTimerRef.current = window.setTimeout(skip, UNAVAILABLE_SKIP_CONFIRM_TIMEOUT_MS);
         pendingUnavailableSkipIntervalRef.current = window.setInterval(() => {
             remainingSeconds -= 1;
@@ -533,8 +554,8 @@ export function usePlaybackQueueController({
                 return;
             }
 
-            // Only the toast this count put up is counted down; another one that came meanwhile stays.
-            setStatusMsg(current => {
+            // Only the toast this count put up is counted down, in its place; another one that took that place stays.
+            updateStatusChannel('playback-load', current => {
                 if (current !== lastBuilt) {
                     return current;
                 }
@@ -634,8 +655,8 @@ export function usePlaybackQueueController({
         // A new play takes the place of the previous song's dialog of another version.
         setPendingUnavailableReplacement(null);
         clearPendingUnavailableSkip();
-        if (useStatusMessageStore.getState().message?.persistent) clearStatusMessage(true);
-        else setStatusMsg(prev => prev?.activity === 'loading' || prev?.activity === 'success' ? null : prev);
+        // The card of the song before (its loader, its result, its failure or countdown) is no longer about what plays.
+        dismissStatusChannel('playback-load');
         const shouldNavigateToPlayer = options.shouldNavigateToPlayer ?? true;
         const wasFmMode = usePlaybackStore.getState().isFmMode;
         // With an earlier play still not landed, the FM state it kept stands: the one it wrote never
@@ -682,7 +703,7 @@ export function usePlaybackQueueController({
         const isPreparedExternal = isExternal && isExternalRoute() && omni.isExternalPlaybackPrepared(song);
         let loadingMessage: StatusMessage | null = null;
         if (options.manualQueueStep && !options.isAutomixAdvance) {
-            loadingMessage = beginStatusLoading(t(isExternal && !isPreparedExternal ? 'status.preparingExternalPlayback' : 'status.loadingSong'), isLatestPlaybackRequest);
+            loadingMessage = beginStatusLoading(t(isExternal && !isPreparedExternal ? 'status.preparingExternalPlayback' : 'status.loadingSong'), { channel: 'playback-load', isCurrent: isLatestPlaybackRequest });
         }
         // Another song is starting: the external player must not keep sounding while this one loads.
         if (!isExternal && isExternalRoute()) yieldExternalPlayback('another song started');
@@ -752,7 +773,7 @@ export function usePlaybackQueueController({
                 shouldAutoPlayRef.current = false;
                 pauseWhatIsSounding(audioRef.current);
                 setPlayerState(PlayerState.IDLE);
-                setStatusMsg(withSignInAction(shown, said, t));
+                sayPlaybackResult(withSignInAction(shown, said, t), loadingMessage);
             };
             if (stopsPlayback(shown, readAutoSkipUnplayable())) {
                 stopHere();
@@ -790,11 +811,11 @@ export function usePlaybackQueueController({
             if (stopsPlayback(shown)) {
                 stopHere();
             } else {
-                setStatusMsg(offersRetry(shown) ? {
+                sayPlaybackResult(offersRetry(shown) ? {
                     ...said,
                     actionLabel: t('ui.retry'),
                     onAction: () => {
-                        clearStatusMessage(true);
+                        dismissStatusChannel('playback-load');
                         // After a whole-queue write the retry plays within the queue and FM of now (the song
                         // goes back in front of a queue that no longer holds it, as any replay of it does).
                         const rewritten = queueRewritten();
@@ -804,7 +825,7 @@ export function usePlaybackQueueController({
                         if (onFmLanding && !rewritten && retryFm && isLatestPlaybackRequest() && playSongCallIdRef.current === playSongCallId) registerPersonalFmLanding(retryQueue, onFmLanding);
                         void latestQueueActionsRef.current.playSong(song, retryQueue, retryFm, { ...deferredPlayOptions, unavailableSkipCount: 0 });
                     },
-                } : said);
+                } : said, loadingMessage);
             }
             tellFailure(shown, false);
         };
@@ -815,7 +836,7 @@ export function usePlaybackQueueController({
         const presentTakenDown = async (shown: OnlineFailure) => {
             setIsLyricsLoading(false);
             // A manual step's loader, still waiting or shown, goes on for the lookup.
-            loadingMessage ??= beginStatusLoading(t('status.loadingSong'), isLatestPlaybackRequest);
+            loadingMessage ??= beginStatusLoading(t('status.loadingSong'), { channel: 'playback-load', isCurrent: isLatestPlaybackRequest });
             let replacement: Awaited<ReturnType<typeof omni.getSongReplacement>> = null;
             let lookupFailure: OnlineFailure | null = null;
             try {
@@ -836,7 +857,7 @@ export function usePlaybackQueueController({
                 // and the dialog closed leaves the song before it playing.
                 isLatestPlaybackRequest.abandon();
                 cancelStatusLoading(loadingMessage);
-                clearStatusMessage(true);
+                dismissStatusChannel('playback-load');
                 setPendingUnavailableReplacement({
                     originalSong: song,
                     replacementSong: replacement.song,
@@ -887,7 +908,7 @@ export function usePlaybackQueueController({
             if (!localData) {
                 restoreFmModeIfNotLanded();
                 isLatestPlaybackRequest.abandon();
-                setStatusMsg({ type: 'error', text: t('status.localFilePlaybackError') });
+                sayPlaybackResult({ type: 'error', text: t('status.localFilePlaybackError') }, loadingMessage);
                 tellFailure(null, false);
                 return;
             }
@@ -920,7 +941,7 @@ export function usePlaybackQueueController({
             if (!navidromeSong) {
                 restoreFmModeIfNotLanded();
                 isLatestPlaybackRequest.abandon();
-                setStatusMsg({ type: 'error', text: t('status.playbackError') });
+                sayPlaybackResult({ type: 'error', text: t('status.playbackError') }, loadingMessage);
                 tellFailure(null, false);
                 return;
             }
@@ -962,9 +983,9 @@ export function usePlaybackQueueController({
         }
 
         if (!loadingMessage && isExternal && !isPreparedExternal) {
-            loadingMessage = beginStatusLoading(t('status.preparingExternalPlayback'), isLatestPlaybackRequest);
+            loadingMessage = beginStatusLoading(t('status.preparingExternalPlayback'), { channel: 'playback-load', isCurrent: isLatestPlaybackRequest });
         } else if (!loadingMessage && !isExternal && !hasImmediatePrefetchedAudio && !hasCachedAudioBlob) {
-            loadingMessage = beginStatusLoading(t('status.loadingSong'), isLatestPlaybackRequest);
+            loadingMessage = beginStatusLoading(t('status.loadingSong'), { channel: 'playback-load', isCurrent: isLatestPlaybackRequest });
         }
 
         try {
@@ -984,7 +1005,7 @@ export function usePlaybackQueueController({
                         onRetrying: shown => {
                             if (isLatestPlaybackRequest()) {
                                 // A play that began without a loader (its audio looked ready) still tells of the retry.
-                                loadingMessage ??= beginStatusLoading(t('status.loadingSong'), isLatestPlaybackRequest);
+                                loadingMessage ??= beginStatusLoading(t('status.loadingSong'), { channel: 'playback-load', isCurrent: isLatestPlaybackRequest });
                                 reviseStatusLoading(loadingMessage, { text: t('status.songRetrying'), ...(shown.providerId ? { providerId: shown.providerId } : {}) });
                             }
                         },
@@ -1031,7 +1052,7 @@ export function usePlaybackQueueController({
         if (!isLatestPlaybackRequest()) {
             cancelStatusLoading(loadingMessage);
             // The play that overtook this one may end without asking for a song of its own.
-            withdrawAsk(song);
+            withdrawAsk(song, askedStart);
             giveBackUnusedCopy();
             isLatestPlaybackRequest.abandon();
             return;
@@ -1046,8 +1067,9 @@ export function usePlaybackQueueController({
         if (!refusedThisSong) {
             clearPendingUnavailableSkip();
             completeStatusLoading(loadingMessage, t('status.loadingComplete'));
-            if (useStatusMessageStore.getState().message?.persistent) clearStatusMessage(true);
-            else setStatusMsg(prev => prev);
+            // Only this play's own "loaded" stays in the channel: the song before's failure goes, and so does a
+            // stale result that took this play's loader card.
+            updateStatusChannel('playback-load', keepOwnLoadedCard(loadingMessage));
         } else cancelStatusLoading(loadingMessage);
         fmModeBeforePendingPlayRef.current = null;
 
@@ -1122,7 +1144,7 @@ export function usePlaybackQueueController({
             // The companion plays this song; no address belongs to the decks.
             currentOnlineAudioUrlFetchedAtRef.current = null;
         } else if (!audioResult || audioResult.kind !== 'ok') {
-            setStatusMsg({ type: 'error', text: t('status.playbackError') });
+            sayPlaybackResult({ type: 'error', text: t('status.playbackError') }, loadingMessage);
             setPlayerState(PlayerState.IDLE);
             setIsLyricsLoading(false);
             return;
@@ -1156,7 +1178,7 @@ export function usePlaybackQueueController({
                 onAutoMatchStart: () => {
                     // A preview clip plays as it comes and is told of as it starts (previewNotice.ts),
                     // which is when this search starts too: its notice would take the preview's place.
-                    if (!isExternal && !audioResult?.preview) loadingMessage = beginStatusLoading(t('status.matchingBestLyrics'), isLatestPlaybackRequest);
+                    if (!isExternal && !audioResult?.preview) loadingMessage = beginStatusLoading(t('status.matchingBestLyrics'), { channel: 'playback-load', isCurrent: isLatestPlaybackRequest });
                 },
                 onDone: () => {
                     setIsLyricsLoading(false);
@@ -1244,7 +1266,7 @@ export function usePlaybackQueueController({
         const retainedSongs = getPlayableOnlineQueue(songs);
         const firstPlayableSong = retainedSongs.find(isQueueSongPlayable);
         if (!firstPlayableSong) {
-            setStatusMsg({ type: 'error', text: t('status.noPlayableSongs') });
+            sayPlaybackResult({ type: 'error', text: t('status.noPlayableSongs') });
             return;
         }
 
@@ -1346,7 +1368,7 @@ export function usePlaybackQueueController({
         let replacementCallId: number | null = null;
         try {
             if (!replacementSong || String(replacementSong.id) !== String(replacementSongId) || isSongUnavailable(replacementSong)) {
-                setStatusMsg({ type: 'error', text: t('status.songUnavailable') });
+                sayPlaybackResult({ type: 'error', text: t('status.songUnavailable') });
                 return;
             }
 
@@ -1368,7 +1390,7 @@ export function usePlaybackQueueController({
             // Overtaken: dropped like any late result, not said over the new song, nor told.
             if (replacementCallId !== null && playSongCallIdRef.current !== replacementCallId) return;
             console.error('[App] Failed to load replacement song:', error);
-            setStatusMsg({ type: 'error', text: t('status.playbackError') });
+            sayPlaybackResult({ type: 'error', text: t('status.playbackError') });
             // playSong shows and tells the failures it knows of itself; this is a throw it did not catch
             // (the desktop cache, a cache entry moved). The listener sees the other version fail: told once.
             notifyPlaybackFailed({ song: replacementSong, reason: null, phase: 'play', willAutoSkip: false });
@@ -1586,7 +1608,7 @@ export function usePlaybackQueueController({
             shouldAutoPlayRef.current = false;
             pauseWhatIsSounding(audioRef.current);
             setPlayerState(PlayerState.PAUSED);
-            setStatusMsg(withSignInAction(stopped, said, t));
+            sayPlaybackResult(withSignInAction(stopped, said, t));
         };
 
         if (shown && stopsPlayback(shown, readAutoSkipUnplayable())) {
@@ -1610,11 +1632,11 @@ export function usePlaybackQueueController({
                     void latestQueueActionsRef.current.playSong(failedSong, live.playQueue, live.isFmMode, { shouldNavigateToPlayer: false });
                 } : undefined)
                 : undefined;
-            setStatusMsg(retryPlay ? {
+            sayPlaybackResult(retryPlay ? {
                 ...said,
                 actionLabel: t('ui.retry'),
                 onAction: () => {
-                    clearStatusMessage(true);
+                    dismissStatusChannel('playback-load');
                     if (isFailedPlaybackCurrent()) retryPlay();
                 },
             } : said);
@@ -1933,7 +1955,7 @@ export function usePlaybackQueueController({
             setPlayQueue(roundQueue);
             // 记进上次播放：重启后接着的是这一轮洗出来的顺序（记着的那一轮只认这个顺序）。
             void persistLastPlaybackCache(currentSong, roundQueue);
-            setStatusMsg({ type: 'success', text: t('status.queueShuffled') || 'Queue Shuffled' });
+            setStatusMsg({ type: 'success', text: t('status.queueShuffled') || 'Queue Shuffled', channel: 'play-mode' });
             if (currentSong && roundQueue.length > 1) {
                 void invalidateAndRefetch(currentSong, roundQueue, audioQuality, userId);
             }
@@ -1959,7 +1981,7 @@ export function usePlaybackQueueController({
         const nextQueue = firstSong ? [firstSong, ...songsToShuffle] : songsToShuffle;
 
         setPlayQueue(nextQueue);
-        setStatusMsg({ type: 'success', text: t('status.queueShuffled') || 'Queue Shuffled' });
+        setStatusMsg({ type: 'success', text: t('status.queueShuffled') || 'Queue Shuffled', channel: 'play-mode' });
 
         if (currentSong && nextQueue.length > 1) {
             invalidateAndRefetch(currentSong, nextQueue, audioQuality, userId);
@@ -1987,7 +2009,7 @@ export function usePlaybackQueueController({
 
         setPlayQueue([]);
         void persistLastPlaybackCache(currentSong, []);
-        setStatusMsg({ type: 'success', text: t('status.queueCleared') || 'Queue cleared', nonce: Date.now(), durationMs: 1200 });
+        setStatusMsg({ type: 'success', text: t('status.queueCleared') || 'Queue cleared', channel: 'queue-edit', durationMs: 1200 });
     }, [currentSong, isNowPlayingStageActive, persistLastPlaybackCache, playQueue, setPlayQueue, setStatusMsg, t]);
 
     // Wrapped so the callbacks this hook hands back keep one identity for the app's lifetime. They
