@@ -72,11 +72,7 @@ final class FoliaModSignature {
     static String computeSignedDigest(File dir) {
         try {
             List<FileEntry> entries = collectFiles(dir, true);
-            StringBuilder lines = new StringBuilder();
-            for (FileEntry entry : entries) {
-                lines.append(sha256Hex(entry.file)).append(' ').append(entry.relative).append('\n');
-            }
-            return "sha256:" + sha256Text(lines.toString());
+            return "sha256:" + sha256Hex(readAllBytes(entries));
         } catch (Exception error) {
             return null;
         }
@@ -230,8 +226,8 @@ final class FoliaModSignature {
         return hex(digest.digest());
     }
 
-    private static String sha256Text(String value) throws IOException {
-        return hex(sha256Digest().digest(value.getBytes(StandardCharsets.UTF_8)));
+    private static String sha256Hex(byte[] bytes) throws IOException {
+        return hex(sha256Digest().digest(bytes));
     }
 
     private static MessageDigest sha256Digest() throws IOException {
@@ -255,6 +251,17 @@ final class FoliaModSignature {
             while ((read = input.read(buffer)) > 0) output.write(buffer, 0, read);
             return output.toByteArray();
         }
+    }
+
+    private static byte[] readAllBytes(List<FileEntry> entries) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        for (FileEntry entry : entries) {
+            output.write(sha256Hex(entry.file).getBytes(StandardCharsets.UTF_8));
+            output.write(' ');
+            output.write(entry.relative.getBytes(StandardCharsets.UTF_8));
+            output.write('\n');
+        }
+        return output.toByteArray();
     }
 
     private static final class FileEntry {
