@@ -93,6 +93,14 @@ final class FoliaModsServer {
                 return;
             }
             String relative = path.substring(prefix.length());
+            String[] segments = relative.split("/", -1);
+            if (segments.length >= 2
+                    && (segments[1].matches("v[0-9a-f]{12}") || "unverified".equals(segments[1]))) {
+                String[] withoutVersion = new String[segments.length - 1];
+                System.arraycopy(segments, 0, withoutVersion, 0, 1);
+                System.arraycopy(segments, 2, withoutVersion, 1, segments.length - 2);
+                relative = String.join("/", withoutVersion);
+            }
             File root = modsDir();
             File file = root == null ? null : new File(root, relative);
             if (file == null || !file.isFile()) {

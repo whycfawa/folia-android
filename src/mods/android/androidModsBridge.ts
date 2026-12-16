@@ -1,5 +1,7 @@
 import { registerPlugin } from '@capacitor/core';
-import type { ModRuntimeInfo, ModSetEnabledResult, ModSourceInfo, ModsListPayload } from '../types';
+import type {
+    ModRuntimeInfo, ModSetEnabledResult, ModSignatureInfo, ModSignatureStatus, ModSourceInfo, ModsListPayload,
+} from '../types';
 import { isCapacitorAndroid } from '../../platform/runtime';
 import builtinModPackages from 'virtual:folia-builtin-mods';
 import type { WebSourceManifest } from '../../services/onlineMusic/web/foliumWebSource';
@@ -86,6 +88,7 @@ type NativeMod = {
     enabled?: boolean;
     clientUrl?: string;
     rootUrl?: string;
+    signature?: Partial<ModSignatureInfo>;
 };
 
 interface FoliaModsPlugin {
@@ -121,6 +124,26 @@ const strings = (value: unknown): string[] => (
 const object = (value: unknown): Record<string, unknown> | null => (
     value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
 );
+
+const SIGNATURE_STATUSES: readonly ModSignatureStatus[] = ['verified', 'beta', 'unsigned', 'invalid', 'builtin'];
+
+const signatureOf = (native: NativeMod): ModSignatureInfo => {
+    const raw = object(native.signature);
+    const status = raw && SIGNATURE_STATUSES.includes(raw.status as ModSignatureStatus)
+        ? raw.status as ModSignatureStatus
+        : 'unsigned';
+    const signedAt = raw && typeof raw.signedAt === 'string' && raw.signedAt.trim() ? raw.signedAt.trim() : null;
+    const reason = raw && typeof raw.reason === 'string' && raw.reason.trim()
+        ? raw.reason as ModSignatureInfo['reason']
+        : null;
+    return {
+        status,
+        reason,
+        keyId: raw && typeof raw.keyId === 'string' && raw.keyId.trim() ? raw.keyId.trim() : null,
+        keyLabel: raw && typeof raw.keyLabel === 'string' && raw.keyLabel.trim() ? raw.keyLabel.trim() : null,
+        signedAt,
+    };
+};
 
 const manifestOf = (native: NativeMod): Record<string, unknown> | null => {
     try {
@@ -230,7 +253,7 @@ const parseMod = (
         error: null,
         enabled: native.enabled === true,
         trustStale: false,
-        signature: { status: 'unsigned', reason: null, keyId: null, keyLabel: null, signedAt: null },
+        signature: signatureOf(native),
         devSource: false,
         experimental: strings(manifest.experimental),
         embedOrigins: strings(manifest.embedOrigins),

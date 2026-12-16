@@ -28,6 +28,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.json.JSONObject;
 
 /**
  * 安卓端 Folium 模组宿主（仅客户端模组）。
@@ -97,20 +98,27 @@ public class FoliaModsPlugin extends Plugin {
                     if (manifest == null) continue;
                     try {
                         String json = new String(readAllBytes(manifest), StandardCharsets.UTF_8);
+                        JSONObject manifestJson = new JSONObject(json);
+                        String contentDigest = FoliaModSignature.computeModDigest(child);
+                        String version = contentDigest == null
+                                ? "unverified"
+                                : "v" + (contentDigest.startsWith("sha256:") ? contentDigest.substring(7, 19) : contentDigest);
+                        String versionedDir = child.getName() + "/" + version;
                         JSObject item = new JSObject();
                         item.put("id", child.getName());
                         item.put("dir", child.getName());
                         item.put("manifest", json);
-                        item.put("digest", sha256(manifest));
+                        item.put("digest", contentDigest == null ? sha256(manifest) : contentDigest);
                         item.put("enabled", enabled(child.getName()));
                         String client = readStringField(manifest, "client");
                         String base = server().baseUrl();
+                        item.put("signature", FoliaModSignature.verify(child, manifestJson));
                         if (!base.isEmpty()) {
                             // 模组根目录，渲染层据此拼 locales/ 路径（client 可能在子目录里）。
-                            item.put("rootUrl", base + "/" + child.getName() + "/");
+                            item.put("rootUrl", base + "/" + versionedDir + "/");
                         }
                         if (client != null && !client.isEmpty() && !base.isEmpty()) {
-                            item.put("clientUrl", base + "/" + child.getName() + "/" + client);
+                            item.put("clientUrl", base + "/" + versionedDir + "/" + client);
                         }
                         mods.put(item);
                     } catch (Exception error) {

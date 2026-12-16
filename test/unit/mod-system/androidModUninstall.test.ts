@@ -49,6 +49,29 @@ describe('android user mod uninstall', () => {
         expect(userMod?.uninstallable).toBe(true);
     });
 
+    it('maps the native signature status instead of showing every user mod as unsigned', async () => {
+        nativeMods.list.mockResolvedValue({
+            mods: [{
+                ...installedMod(),
+                signature: {
+                    status: 'verified',
+                    reason: null,
+                    keyId: 'folium-2026-1',
+                    keyLabel: 'Folium official',
+                    signedAt: '2026-01-01T00:00:00.000Z',
+                },
+            }],
+        });
+        const payload = await listAndroidMods();
+        expect(payload.mods.find((mod) => mod.id === 'user-mod')?.signature).toEqual({
+            status: 'verified',
+            reason: null,
+            keyId: 'folium-2026-1',
+            keyLabel: 'Folium official',
+            signedAt: '2026-01-01T00:00:00.000Z',
+        });
+    });
+
     it('turns a source mod off when every source is disabled, and keeps its locale root', async () => {
         localStorage.setItem('mod_community_enabled', 'true');
         localStorage.setItem('mods_source_states', JSON.stringify({ 'folium.user-mod.lx': 'disabled' }));
