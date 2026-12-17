@@ -1634,6 +1634,15 @@ public class FoliaNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** 安装包的版本：诊断和设置页要以系统为准，不能信可能没同步的网页 bundle。 */
+    @PluginMethod
+    public void getAppVersion(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("version", BuildConfig.VERSION_NAME);
+        result.put("versionCode", BuildConfig.VERSION_CODE);
+        call.resolve(result);
+    }
+
     /** Spotify 的 Web API 代取：令牌留在原生侧，渲染层只说「哪个接口」。 */
     @PluginMethod
     public void spotifyRequest(PluginCall call) {

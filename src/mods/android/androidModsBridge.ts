@@ -46,7 +46,7 @@ const builtinModEntry = (manifest: WebSourceManifest, enabled: boolean): ModRunt
         error: null,
         enabled,
         trustStale: false,
-        signature: { status: 'builtin', reason: null, keyId: null, keyLabel: null, signedAt: null },
+        signature: { status: 'builtin', reason: null, keyId: null, keyLabel: null, signedAt: null, detail: null },
         devSource: false,
         experimental: [],
         embedOrigins: [],
@@ -142,6 +142,7 @@ const signatureOf = (native: NativeMod): ModSignatureInfo => {
         keyId: raw && typeof raw.keyId === 'string' && raw.keyId.trim() ? raw.keyId.trim() : null,
         keyLabel: raw && typeof raw.keyLabel === 'string' && raw.keyLabel.trim() ? raw.keyLabel.trim() : null,
         signedAt,
+        detail: raw && typeof raw.detail === 'string' && raw.detail.trim() ? raw.detail.trim() : null,
     };
 };
 

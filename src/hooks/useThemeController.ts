@@ -38,6 +38,8 @@ import { usePlaybackStore } from '../stores/usePlaybackStore';
 import { setStatusMessage as setStatusMsg } from '../stores/useStatusMessageStore';
 import { endThemeOverrideForUserChoice, useThemeOverrideStore } from '../stores/useThemeOverrideStore';
 import { useStableCallbacks } from './useStableCallbacks';
+import { recordAiThemeAttempt, recordAiThemeSkip } from '../utils/aiThemeDiagnostics';
+import { AI_CLIENT_GEMINI_MODEL, useAiClientSettingsStore } from '../stores/useAiClientSettingsStore';
 
 type StatusSetter = Dispatch<SetStateAction<StatusMessage | null>>;
 export type GenerateAIThemeOptions = {
@@ -121,6 +123,34 @@ const readStoredCustomTheme = (): DualTheme | null => {
     } catch {
         return null;
     }
+};
+
+const readAiAttemptContext = (): { provider: string; model: string } => {
+    const settings = useAiClientSettingsStore.getState().settings;
+    return {
+        provider: settings.provider,
+        model: settings.provider === 'openai'
+            ? (settings.openaiApiModel.trim() || '(default)')
+            : AI_CLIENT_GEMINI_MODEL,
+    };
+};
+
+const recordAiThemeRequest = (
+    context: { provider: string; model: string },
+    source: 'manual' | 'auto',
+    startedAt: number,
+    error?: unknown,
+): void => {
+    const record = error && typeof error === 'object' ? error as Record<string, unknown> : null;
+    recordAiThemeAttempt({
+        ...context,
+        trigger: source,
+        stage: 'request',
+        ok: !error,
+        status: typeof record?.status === 'number' ? record.status : undefined,
+        error: error ? (error instanceof Error ? error.message : String(error ?? '')) : undefined,
+        durationMs: Date.now() - startedAt,
+    });
 };
 
 const readStoredCustomPreferred = () => localStorage.getItem(CUSTOM_THEME_PREFERRED_KEY) === 'true';
@@ -711,6 +741,7 @@ export function useThemeController({
             return latestSongKey === songKey && (options.shouldApply?.() ?? true);
         };
         if (themeGenerationSongKeysRef.current.has(songKey)) {
+            recordAiThemeSkip('in-flight', source);
             return { status: 'skipped', reason: 'in-flight' };
         }
 
@@ -721,6 +752,7 @@ export function useThemeController({
             // The cover source never touches the model, so it also never needs a lyric prompt:
             // an instrumental with no title still gets a theme from its artwork.
             if (themeGenerationSource === 'cover') {
+                recordAiThemeSkip('cover-source', source);
                 return await applyCoverDerivedTheme(
                     currentSong,
                     shouldApply,
@@ -735,16 +767,26 @@ export function useThemeController({
             const promptText = (isPureMusic ? songTitle : allText) || allText;
 
             if (!promptText) {
+                recordAiThemeSkip('empty-prompt', source);
                 if (source === 'manual') {
                     setStatusMsg({ type: 'error', text: t('status.themeGenerationFailed'), channel: 'song-theme' });
                 }
                 return { status: 'skipped', reason: 'empty-prompt' };
             }
 
-            const dualTheme = await generateThemeFromLyrics(promptText, {
-                isPureMusic,
-                songTitle: songTitle || undefined,
-            });
+            const aiAttemptStartedAt = Date.now();
+            const aiAttemptContext = readAiAttemptContext();
+            let dualTheme: DualTheme;
+            try {
+                dualTheme = await generateThemeFromLyrics(promptText, {
+                    isPureMusic,
+                    songTitle: songTitle || undefined,
+                });
+                recordAiThemeRequest(aiAttemptContext, source, aiAttemptStartedAt);
+            } catch (error) {
+                recordAiThemeRequest(aiAttemptContext, source, aiAttemptStartedAt, error);
+                throw error;
+            }
             const normalizedDualTheme = applyStoredAnimationIntensityToDualTheme(sanitizeDualTheme(dualTheme));
             if (currentSong) {
                 await saveToCache(`dual_theme_${getPlaybackSongKey(currentSong)}`, normalizedDualTheme);

@@ -62,6 +62,7 @@ export interface ModSignatureInfo {
     keyId: string | null;
     keyLabel: string | null;
     signedAt: string | null;
+    detail?: string | null;
 }
 
 /**

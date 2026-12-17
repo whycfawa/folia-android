@@ -69,6 +69,7 @@ describe('android user mod uninstall', () => {
             keyId: 'folium-2026-1',
             keyLabel: 'Folium official',
             signedAt: '2026-01-01T00:00:00.000Z',
+            detail: null,
         });
     });
 

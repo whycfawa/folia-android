@@ -2,7 +2,8 @@ import { getStoredString, setStoredString } from '../../stores/storagePrimitives
 import { isCapacitorAndroid } from '../../platform/runtime';
 import { androidModMarketBridge } from './androidModMarket';
 import { getAndroidSourceStates } from './androidSourceStates';
-import { isModsBridgeAvailable } from '../ipc';
+import { invokeModRpc, isModsBridgeAvailable } from '../ipc';
+import { listAndroidMods } from './androidModsBridge';
 
 // src/mods/android/androidModDiagnostics.ts
 // 诊断报告用的模组现场：桥在不在、总开关/社区开关、音源表、市场目录缓存，以及最近一次操作错误。
@@ -28,6 +29,69 @@ export const noteModError = (operation: string, error: string | undefined): void
     }
 };
 
+const formatBridgeMs = (value: unknown): string => (
+    typeof value === 'number' && Number.isFinite(value)
+        ? `${Math.round(value)}ms`
+        : 'n/a'
+);
+
+/** 诊断是只读快照：任何原生桥调用卡住都不该让「复制诊断数据」整体挂起。 */
+const withTimeout = async <T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise,
+            new Promise<T>(resolve => { timer = setTimeout(() => resolve(fallback), ms); }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
+};
+
+/** 单行诊断文本：剥掉控制字符（含换行）并截断，避免模组字段伪造诊断行。 */
+const sanitizeDiagText = (value: string): string => (
+    value.replace(/[\u0000-\u001F\u007F]+/g, ' ').slice(0, 240)
+);
+
+const readWorkBuddyBridgeTimingLines = async (): Promise<string[]> => {
+    const answer = await invokeModRpc('workbuddy-bridge', 'status', []);
+    if (!answer.ok) {
+        return [`  workbuddy bridge timing: unavailable (${answer.error ?? 'rpc-failed'})`];
+    }
+    const result = answer.result && typeof answer.result === 'object' && !Array.isArray(answer.result)
+        ? answer.result as Record<string, unknown>
+        : null;
+    const timing = result?.lastChatTiming;
+    if (!timing || typeof timing !== 'object') {
+        return ['  workbuddy bridge timing: no timing recorded by this mod version'];
+    }
+    const value = timing as {
+        at?: number;
+        model?: string;
+        upstreamHeadersMs?: number;
+        firstChunkMs?: number;
+        firstTokenMs?: number;
+        upstreamBodyMs?: number;
+        gatewayMs?: number;
+        status?: number;
+        ok?: boolean;
+        error?: string;
+    };
+    return [
+        '  workbuddy bridge timing:'
+        + ` at=${typeof value.at === 'number' ? new Date(value.at).toISOString() : 'unknown'}`
+        + ` model=${value.model || '(unknown)'}`
+        + ` upstream_headers=${formatBridgeMs(value.upstreamHeadersMs)}`
+        + ` first_chunk=${formatBridgeMs(value.firstChunkMs)}`
+        + ` first_token=${formatBridgeMs(value.firstTokenMs)}`
+        + ` body_client=${formatBridgeMs(value.upstreamBodyMs)}`
+        + ` gateway_total=${formatBridgeMs(value.gatewayMs)}`
+        + ` ok=${value.ok ? 'yes' : 'no'}`
+        + ` status=${value.status ?? 0}`
+        + (value.error ? ` error=${value.error}` : ''),
+    ];
+};
+
 export const readModDiagnosticLines = async (): Promise<string[]> => {
     const android = isCapacitorAndroid();
     const lines = [
@@ -48,8 +112,38 @@ export const readModDiagnosticLines = async (): Promise<string[]> => {
         } catch (error) {
             lines.push(`  source states: unavailable (${error instanceof Error ? error.message : String(error)})`);
         }
+        try {
+            lines.push(...(await withTimeout(
+                readWorkBuddyBridgeTimingLines(),
+                1800,
+                ['  workbuddy bridge timing: (timed out)'],
+            )));
+        } catch (error) {
+            lines.push(`  workbuddy bridge timing: error=${error instanceof Error ? error.message : String(error)}`);
+        }
         const catalog = await androidModMarketBridge.getMarketCatalog();
         lines.push(`  market catalog: ${catalog.ok ? `${catalog.catalog.mods.length} mods stale=${catalog.stale} error=${catalog.error ?? '(none)'}` : `unavailable (${catalog.error})`}`);
+        try {
+            const listed = await withTimeout<Awaited<ReturnType<typeof listAndroidMods>> | null>(
+                listAndroidMods(),
+                1800,
+                null,
+            );
+            if (!listed) {
+                lines.push('  user mod signatures: (timed out)');
+            } else {
+                const signed = listed.mods
+                    .filter(mod => mod.tier === 'user' && mod.signature.status !== 'builtin')
+                    .map(mod => sanitizeDiagText(`${mod.id}:${mod.signature.status}`
+                        + (mod.signature.reason ? `/${mod.signature.reason}` : '')
+                        + (mod.signature.keyId ? `/${mod.signature.keyId}` : '')
+                        + (mod.signature.signedAt ? `/${mod.signature.signedAt}` : '')
+                        + (mod.signature.detail ? `/${mod.signature.detail}` : '')));
+                lines.push(`  user mod signatures: ${signed.length ? signed.join(', ') : '(none)'}`);
+            }
+        } catch (error) {
+            lines.push(`  user mod signatures: unavailable (${error instanceof Error ? error.message : String(error)})`);
+        }
         try {
             const raw = getStoredString('mod_market_catalog', '');
             const parsed = raw ? JSON.parse(raw) as { fetchedAt?: number } : null;

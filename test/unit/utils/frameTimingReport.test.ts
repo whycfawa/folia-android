@@ -106,4 +106,19 @@ describe('diagnostic report frame timing section', () => {
         expect(section.some(line => line.includes('mediaId=qq:002SiJyq1mesDt'))).toBe(true);
         expect(section.some(line => line.includes('no songmid'))).toBe(true);
     });
+
+    it('prefers the installed Android version over the version baked into the web bundle', async () => {
+        const capacitor = (window as unknown as { Capacitor?: unknown }).Capacitor;
+        (window as unknown as { Capacitor?: unknown }).Capacitor = {
+            getPlatform: () => 'android',
+            isNativePlatform: () => true,
+            Plugins: { FoliaNative: { getAppVersion: async () => ({ version: '0.8.4-android.535', versionCode: 573 }) } },
+        };
+        try {
+            const lines = (await buildDiagnosticReport()).split('\n');
+            expect(lines).toContain('app: 0.8.4-android.535');
+        } finally {
+            (window as unknown as { Capacitor?: unknown }).Capacitor = capacitor;
+        }
+    });
 });

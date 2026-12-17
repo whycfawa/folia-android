@@ -99,17 +99,24 @@ final class FoliaModSignature {
                     || !singleLine(modVersion, 64)
                     || !singleLine(digest, 80) || !digest.matches("sha256:[0-9a-f]{64}")
                     || !singleLine(keyId, 64) || !keyId.matches("[a-z0-9][a-z0-9.-]{0,63}")
-                    || !singleLine(signedAt, 64) || parseDate(signedAt) == null
+                    || !singleLine(signedAt, 64) || !parseableDate(signedAt)
                     || !singleLine(encoded, 200)) {
-                return signature("invalid", "malformed", null, null, null);
+                return signature("invalid", "malformed", null, null, signedAt,
+                        "shape: format=" + detailSafe(format) + " version=" + version
+                                + " modId=" + detailSafe(modId) + " manifestId=" + detailSafe(manifest.optString("id", ""))
+                                + " modVersion=" + detailSafe(modVersion) + " manifestVersion=" + detailSafe(manifest.optString("version", ""))
+                                + " signedAt=" + detailSafe(signedAt)
+                                + " digest=" + detailSafe(digest) + " keyId=" + detailSafe(keyId) + " sigLen=" + encoded.length());
             }
             JSONObject withKey = signature("invalid", null, keyId, null, signedAt);
             FoliaTrustedKey key = findKey(keyId);
-            if (key == null) return withKey.put("reason", "unknown-key");
+            if (key == null) return withKey.put("reason", "unknown-key").put("detail", "keyId=" + keyId + " is not in the host trust store");
             if (key.revoked) return withKey.put("reason", "revoked-key").put("keyLabel", key.label);
             if (manifest == null || !modId.equals(manifest.optString("id", ""))
                     || !modVersion.equals(manifest.optString("version", ""))) {
-                return withKey.put("reason", "mod-mismatch").put("keyLabel", key.label);
+                return withKey.put("reason", "mod-mismatch").put("keyLabel", key.label)
+                        .put("detail", "signature=" + modId + "@" + modVersion
+                                + " manifest=" + (manifest == null ? "(none)" : manifest.optString("id", "") + "@" + manifest.optString("version", "")));
             }
             String message = String.join("\n", Arrays.asList(
                     SIGNATURE_FORMAT + "/" + SIGNATURE_VERSION,
@@ -120,19 +127,28 @@ final class FoliaModSignature {
                     "signedAt=" + signedAt,
                     ""));
             if (!verifyEd25519(key.publicKey, message, encoded)) {
-                return withKey.put("reason", "bad-signature").put("keyLabel", key.label);
+                return withKey.put("reason", "bad-signature").put("keyLabel", key.label)
+                        .put("detail", "Ed25519 verification failed for keyId=" + keyId);
             }
             String actual = computeSignedDigest(dir);
-            if (actual == null) return withKey.put("reason", "unverifiable").put("keyLabel", key.label);
-            if (!actual.equals(digest)) return withKey.put("reason", "digest-mismatch").put("keyLabel", key.label);
+            if (actual == null) return withKey.put("reason", "unverifiable").put("keyLabel", key.label)
+                    .put("detail", "signed digest could not be computed from the installed files");
+            if (!actual.equals(digest)) return withKey.put("reason", "digest-mismatch").put("keyLabel", key.label)
+                    .put("detail", "expected=" + digest + " actual=" + actual);
             String status = "beta".equals(key.channel) ? "beta" : "verified";
             return signature(status, null, keyId, key.label, signedAt);
         } catch (Exception error) {
-            return signature("invalid", "malformed", null, null, null);
+            return signature("invalid", "malformed", null, null, null,
+                    "exception: " + error.getClass().getSimpleName() + ": " + error.getMessage());
         }
     }
 
     private static JSONObject signature(String status, String reason, String keyId, String keyLabel, String signedAt) {
+        return signature(status, reason, keyId, keyLabel, signedAt, null);
+    }
+
+    private static JSONObject signature(String status, String reason, String keyId, String keyLabel, String signedAt,
+                                        String detail) {
         try {
             JSONObject result = new JSONObject();
             result.put("status", status);
@@ -140,6 +156,7 @@ final class FoliaModSignature {
             result.put("keyId", keyId);
             result.put("keyLabel", keyLabel);
             result.put("signedAt", signedAt);
+            if (detail != null) result.put("detail", detail);
             return result;
         } catch (Exception error) {
             throw new IllegalStateException("could not build signature result", error);
@@ -171,19 +188,32 @@ final class FoliaModSignature {
                 && !value.contains("\r") && !value.contains("\n");
     }
 
-    private static Long parseDate(String value) {
+    /**
+     * detail 只用于人看诊断：把控制字符（含换行）换成空格并截断，避免模组 .signature 里的
+     * 构造字段往诊断报告的某一行里注入伪造内容。
+     */
+    private static String detailSafe(String value) {
+        if (value == null) return "";
+        String cleaned = value.replaceAll("\\p{Cntrl}", " ");
+        return cleaned.length() > 200 ? cleaned.substring(0, 200) + "…" : cleaned;
+    }
+
+    private static boolean parseableDate(String value) {
+        // minSdk 24：不能用 java.time（API 26+，且未开启 core library desugaring）。
+        // 签名工具固定写入 new Date().toISOString()，按这两种 ISO 形态严格解析即可。
         String[] patterns = {
                 "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                 "yyyy-MM-dd'T'HH:mm:ss'Z'",
         };
         for (String pattern : patterns) {
             SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+            format.setLenient(false);
             format.setTimeZone(TimeZone.getTimeZone("UTC"));
             ParsePosition position = new ParsePosition(0);
             java.util.Date parsed = format.parse(value, position);
-            if (parsed != null && position.getIndex() == value.length()) return parsed.getTime();
+            if (parsed != null && position.getIndex() == value.length()) return true;
         }
-        return null;
+        return false;
     }
 
     private static List<FileEntry> collectFiles(File dir, boolean forSignature) throws IOException {

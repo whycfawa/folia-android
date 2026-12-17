@@ -14,6 +14,7 @@ import { iconLabel } from './iconLabel';
 import { buildDiagnosticReport } from '../../../../utils/buildDiagnosticReport';
 import { canDeleteExportedDiagnostics, deleteExportedDiagnostics, exportDiagnosticReport } from '../../../../services/exportDiagnosticReport';
 import { copyText } from '../../../../utils/system/clipboard';
+import { readNativeAppVersion } from '../../../../services/appUpdate/appUpdateInstaller';
 
 // src/components/modal/settings/pages/HelpPage.tsx
 // The 帮助 page, reached from the foot of the side list: two entry cards (the release notes, the
@@ -28,7 +29,7 @@ const REPOSITORY_NAME = 'whycfawa/folia-android';
 const OFFICIAL_WEBSITE_URL = 'https://folia.cnsuiyue.cn';
 const OFFICIAL_WEBSITE_HOST = 'folia.cnsuiyue.cn';
 const BUILD_KIND = getBuildKind();
-const VERSION_INFO = (__DOCKER_STACK_VERSION__
+const BUNDLED_VERSION_INFO = (__DOCKER_STACK_VERSION__
     ? `${__APP_VERSION_LABEL__} v${__APP_VERSION__} · Stack ${__DOCKER_STACK_VERSION__} · ${__COMMIT_HASH__}`
     // 安卓的版本号本身就是「0.7.27-android.449」：git 分支只是最初那条 android-0.7.22，
     // 写在这里会被人当成版本，所以安卓不显示分支。
@@ -36,6 +37,24 @@ const VERSION_INFO = (__DOCKER_STACK_VERSION__
     // Self-hosted and unofficial builds always carry a tag, in English, so a line pasted into an
     // issue says where the build came from.
     + (BUILD_KIND === 'official' ? '' : ` · ${BUILD_KIND_TAGS[BUILD_KIND]}`);
+
+const versionInfo = async (): Promise<string> => {
+    if (!IS_ANDROID_WEBVIEW) return BUNDLED_VERSION_INFO;
+    const installed = await readNativeAppVersion();
+    if (!installed?.version) return BUNDLED_VERSION_INFO;
+    return BUNDLED_VERSION_INFO.replace(__APP_VERSION__, installed.version);
+};
+
+/** The version line is read once: the Android app version comes from the installed package. */
+const useVersionInfo = (): string => {
+    const [version, setVersion] = React.useState(BUNDLED_VERSION_INFO);
+    React.useEffect(() => {
+        let active = true;
+        void versionInfo().then(value => { if (active) setVersion(value); });
+        return () => { active = false; };
+    }, []);
+    return version;
+};
 
 const SHORTCUTS: SettingsGroupDef = { id: 'helpShortcuts', titleKey: 'help.keyboardShortcuts' };
 const PLAYER_KEYS: SettingsGroupDef = { id: 'helpPlayerControls', titleKey: 'help.playerControls' };
@@ -105,6 +124,7 @@ type HelpPageProps = {
 
 const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, onProjectLabelClick }) => {
     const { t } = useTranslation();
+    const displayVersion = useVersionInfo();
     // 诊断反馈：把 buildDiagnosticReport 的报告整段复制，用户贴进反馈即可。
     const [diagnosticsCopied, setDiagnosticsCopied] = React.useState<'idle' | 'copied' | 'failed'>('idle');
     const copyDiagnostics = async () => {
@@ -235,8 +255,8 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
                 <Row label={t('help.version')}>
                     {/* One piece of the row: a version too long for its line breaks inside itself and keeps the button beside it. */}
                     <span className="flex min-w-0 items-center gap-2">
-                        <span className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{VERSION_INFO}</span>
-                        <CopyButton text={VERSION_INFO} />
+                        <span className="min-w-0 select-text text-right font-mono text-xs text-[color:var(--st-t2)] [overflow-wrap:anywhere]">{displayVersion}</span>
+                        <CopyButton text={displayVersion} />
                     </span>
                 </Row>
                 {BUILD_KIND !== 'official' && (

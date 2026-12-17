@@ -7,6 +7,7 @@ import { usePlaybackStore } from '@/stores/usePlaybackStore';
 import { setStatusMessage, useStatusMessageStore } from '@/stores/useStatusMessageStore';
 import { FALLBACK_AI_DUAL_THEME } from '@/services/themeSanitizer';
 import { getPlaybackSongKey } from '@/utils/appPlaybackGuards';
+import { clearAiThemeDiagnostics, readAiThemeAttempts } from '@/utils/aiThemeDiagnostics';
 import type { DualTheme, LyricData, SongResult } from '@/types';
 
 // Drive the real hook and stores with deferred AI, artwork and cache IO.
@@ -90,6 +91,7 @@ const restoreB = async () => {
 
 beforeEach(() => {
     Object.values(io).forEach(mock => mock.mockReset());
+    clearAiThemeDiagnostics();
     localStorage.clear();
     cache = new Map();
     io.save.mockImplementation(async (key: string, value: DualTheme) => { cache.set(key, value); });
@@ -285,5 +287,26 @@ describe('theme generation request ownership', () => {
         expect(controller.theme.name).toBe('A dark');
         expect(controller.themeSourceModel.hasLocalAiTheme).toBe(false);
         expect(controller.isGeneratingTheme).toBe(false);
+    });
+
+    it('records a request attempt for the diagnostics report', async () => {
+        io.generate.mockResolvedValueOnce(THEME_A);
+        mount();
+        await act(async () => { await controller.generateAITheme(lyrics, SONG_A); });
+        const attempts = readAiThemeAttempts();
+        expect(attempts.length).toBeGreaterThan(0);
+        expect(attempts[attempts.length - 1]).toMatchObject({ stage: 'request', ok: true, trigger: 'manual' });
+    });
+
+    it('records a skip reason when generation is already in flight', async () => {
+        const generated = deferred<DualTheme>();
+        io.generate.mockReturnValueOnce(generated.promise);
+        mount();
+        const request = start();
+        await act(async () => { await controller.generateAITheme(lyrics, SONG_A); });
+        const skips = readAiThemeAttempts().filter(entry => entry.stage === 'skipped');
+        expect(skips).toHaveLength(1);
+        expect(skips[0]).toMatchObject({ stage: 'skipped', ok: false, error: 'in-flight' });
+        await finish(request, () => generated.resolve(THEME_A));
     });
 });

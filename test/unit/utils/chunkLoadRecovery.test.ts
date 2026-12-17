@@ -40,12 +40,12 @@ describe('chunkLoadRecovery', () => {
         const reload = vi.fn();
         const sessionStorage = createSessionStorage();
         vi.stubGlobal('window', {
-            location: { reload },
+            location: { href: 'http://localhost/', reload },
             sessionStorage,
             setTimeout: (callback: () => void) => { callback(); },
         });
         const error = new Error(
-            'Failed to fetch dynamically imported module: https://localhost/assets/BravaisStage-DrcJCWT6.js',
+            'Failed to fetch dynamically imported module: http://localhost/assets/BravaisStage-DrcJCWT6.js',
         );
 
         expect(recoverFromChunkLoadError(error)).toBe(true);
@@ -57,5 +57,21 @@ describe('chunkLoadRecovery', () => {
         expect(sessionStorage.length).toBe(0);
         expect(recoverFromChunkLoadError(error)).toBe(true);
         expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not reload for a mod served from the loopback HTTP bridge', () => {
+        const reload = vi.fn();
+        const sessionStorage = createSessionStorage();
+        vi.stubGlobal('window', {
+            location: { href: 'http://localhost/', reload },
+            sessionStorage,
+            setTimeout: (callback: () => void) => { callback(); },
+        });
+        const error = new Error(
+            'Failed to fetch dynamically imported module: http://127.0.0.1:38421/token/cinerama/vabcd1234567/client.mjs',
+        );
+
+        expect(recoverFromChunkLoadError(error)).toBe(false);
+        expect(reload).not.toHaveBeenCalled();
     });
 });

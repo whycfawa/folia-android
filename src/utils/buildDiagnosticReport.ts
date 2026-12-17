@@ -7,6 +7,7 @@ import { readPlaybackContinuitySnapshot } from './mediaDiagnostics';
 import { readCpuProbeForDiagnostics, readFrameTimingSnapshot, readFpsHistory } from './frameTimingDiagnostics';
 import { getGlobalVisualizerFrameRate } from './frameRateLimiter';
 import { readAppUpdateDiagnostics } from '../services/appUpdate/appUpdateDiagnostics';
+import { readNativeAppVersion } from '../services/appUpdate/appUpdateInstaller';
 import { modelsPresent } from '../services/analysis/modelAvailability';
 import { canRunBeatThis } from '../services/analysis/beatThis';
 import { probeBeatThisGpu, readBeatThisGpuDiagnostics } from '../services/analysis/beatThisGpu';
@@ -783,7 +784,9 @@ const readVideoLayerLines = async (): Promise<string[]> => {
 };
 
 export const buildDiagnosticReport = async (): Promise<string> => {
-    const appVersion = typeof __APP_VERSION__ === 'undefined' ? 'unknown' : __APP_VERSION__;
+    const nativeAppVersion = await withDeadline(readNativeAppVersion(), 800, null);
+    const bundleVersion = typeof __APP_VERSION__ === 'undefined' ? 'unknown' : __APP_VERSION__;
+    const appVersion = nativeAppVersion?.version ?? bundleVersion;
     const emptyHeartbeat = { last: null, previous: null };
     const heartbeats = await withDeadline(readDiagnosticsHeartbeats(), 800, { playback: emptyHeartbeat, service: emptyHeartbeat });
     const capacitor = (window as unknown as { Capacitor?: { getPlatform?: () => string; isNativePlatform?: () => boolean } }).Capacitor;
@@ -793,6 +796,9 @@ export const buildDiagnosticReport = async (): Promise<string> => {
         '```text',
         `generated: ${new Date().toISOString()}`,
         `app: ${appVersion}`,
+        ...(nativeAppVersion && nativeAppVersion.version !== bundleVersion
+            ? [`app bundle: ${bundleVersion} (stale web bundle — package and web assets disagree)`]
+            : []),
         `platform: ${capacitor?.getPlatform?.() ?? 'web'}${capacitor?.isNativePlatform?.() ? ' (native)' : ''}`,
         `user agent: ${typeof navigator === 'undefined' ? '' : navigator.userAgent}`,
         `viewport: ${typeof window === 'undefined' ? '' : `${window.innerWidth}x${window.innerHeight} dpr=${window.devicePixelRatio}`}`,

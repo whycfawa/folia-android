@@ -10,12 +10,14 @@
 // 用法：node dev/verify-android-bundle.mjs [--require <标记>]...
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const ROOTS = [
     'dist/assets',
     'android/app/src/main/assets/public/assets',
 ];
+
+const packageVersion = JSON.parse(readFileSync(resolve('package.json'), 'utf8')).version;
 
 // 每轮改动后在下面补一条能唯一指认本次改动的字符串（打包器不会改字符串字面量）。
 const SENTINELS = [
@@ -54,6 +56,7 @@ for (let index = 2; index < process.argv.length; index += 1) {
 }
 
 const sentinels = [...SENTINELS, ...extra];
+sentinels.push(packageVersion);
 
 const readText = (file) => readFileSync(file, 'utf8');
 
@@ -101,6 +104,21 @@ const scanRoot = (root) => {
     return { root, missing: sentinels.filter((sentinel) => !found.has(sentinel)), files };
 };
 
+const versionHitsIn = (root) => {
+    if (!existsSync(root)) return 0;
+    let hits = 0;
+    const walk = (directory) => {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+            const path = join(directory, entry.name);
+            if (entry.isDirectory()) { walk(path); continue; }
+            if (!entry.name.endsWith('.js')) continue;
+            if (readText(path).includes(packageVersion)) hits += 1;
+        }
+    };
+    walk(root);
+    return hits;
+};
+
 let failed = false;
 for (const root of ROOTS) {
     const result = scanRoot(root);
@@ -110,6 +128,16 @@ for (const root of ROOTS) {
         failed = true;
         console.error(`[verify-android] ❌ ${root}（${result.files} 个 js，缺 ${result.missing.length} 个标记）`);
         for (const missing of result.missing) console.error(`  - ${missing}`);
+    }
+}
+
+for (const root of ROOTS) {
+    const hits = versionHitsIn(root);
+    if (hits > 0) {
+        console.log(`[verify-android] ✅ ${root}（发现 ${hits} 个文件带当前版本 ${packageVersion}）`);
+    } else {
+        failed = true;
+        console.error(`[verify-android] ❌ ${root}（找不到当前版本 ${packageVersion}，网页 bundle 还是旧版）`);
     }
 }
 

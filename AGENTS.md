@@ -164,6 +164,7 @@
 
 - **任何可交付改动都必须递增版本号。** 只要源码、界面、配置、文案、资源、更新逻辑或构建产物发生改动，就不能继续使用上一版的版本号；必须在 `package.json` 递增对外版本号中的 Android 迭代号，并同步递增 `android/app/build.gradle` 的 `versionCode`。出包前强制核对应用内版本、APK 文件名、提交信息、tag 和 Release 标题是否全部使用同一个新版本号。即使只是弹窗样式、README、测试或小修复，也不得复用旧版本号；如果只是本地预览 HTML 且不进入 APK，可不递增版本号。
 - **只出包，不推 GitHub。** 除非维护者当次明确说“推”，否则只构建 APK，给出路径与 SHA-256，不建提交、不 push、不建 Release。上一次推过不代表下一次也推；到点等待指令，不主动推。
+- **一批需求全部完成后统一出包。** 维护者连续发出的待办属于同一批；把这一批全部改完、验证完，再构建一个 APK。不要每修完其中一项就立即升版本号或出包。只有维护者明确说“不用出包”时才跳过构建。
 - **“推”是发 Release，不是 push 分支。** 维护者说“推”“推 GitHub”“发版”时，交付物是 GitHub Release，四件缺一不可：① 代码 push 到分支 `android-0.7.22`；② tag `v<上游版本>-android.<迭代号>`；③ Release 标题 `Folia Android <上游版本>-android.<迭代号>`；④ 附件 `Folia-Android-<上游版本>-android.<迭代号>.apk`。只 push 了分支等于没推完，交付时必须给出 Release 链接并确认附件状态是 `uploaded`。
 - **更新日志只写维护者给的原话。** Release 标题和更新内容直接照抄维护者提供的文字：不扩写、不改写、不补充功能说明、不加营销措辞、不加分节和小标题。维护者没给的条目一律不写；他没单独给文案时，用他当次说的那一句（如“随上游更新”），要补内容等他给原话再改。
 - **没有 `gh` 时用 GitHub API。** 本机未装 GitHub CLI：token 用 `printf 'protocol=https\nhost=github.com\n\n' | git credential fill` 取，建 Release 走 `POST /repos/<owner>/<repo>/releases`（`tag_name`、`name`、`body`、`draft: false`），附件走 `POST https://uploads.github.com/repos/<owner>/<repo>/releases/<id>/assets?name=<文件名>`，`Content-Type` 用 `application/vnd.android.package-archive`；发布后回读一次确认 `assets[].state === 'uploaded'`。

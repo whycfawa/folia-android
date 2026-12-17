@@ -73,7 +73,26 @@ const invoke = <T>(
 
 export type InstalledAppVersion = { versionCode: number; versionName: string };
 
+/** The package version itself; the updater plugin is not the only possible source on Android. */
+export const readNativeAppVersion = async (): Promise<{ version: string; versionCode: number } | null> => {
+    const plugin = (window as any).Capacitor?.Plugins?.FoliaNative;
+    if (typeof plugin?.getAppVersion !== 'function') return null;
+    try {
+        const answer = await plugin.getAppVersion();
+        const version = typeof answer?.version === 'string' ? answer.version.trim() : '';
+        const versionCode = Number(answer?.versionCode);
+        return version && Number.isFinite(versionCode) && versionCode > 0
+            ? { version, versionCode }
+            : null;
+    } catch (error) {
+        console.warn('[AppUpdate] read native version failed', error);
+        return null;
+    }
+};
+
 export const readInstalledAppVersion = async (): Promise<InstalledAppVersion | null> => {
+    const native = await readNativeAppVersion();
+    if (native) return { versionCode: native.versionCode, versionName: native.version };
     const api = plugin();
     if (!api?.getInstalledVersion) return null;
     try {
