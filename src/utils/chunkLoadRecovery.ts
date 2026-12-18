@@ -17,6 +17,22 @@ const CHUNK_ERROR_PATTERNS = [
 const attemptedChunks = new Set<string>();
 let reloadScheduled = false;
 let installed = false;
+let modReloadUntil = 0;
+
+/** Mod install/update/enable asks native to reload its Node runtime; a dynamic-import
+ * failure in this window belongs to the mod. Mark it before starting the native call. */
+export const markModReload = (windowMs = 12_000): void => {
+    modReloadUntil = Date.now() + windowMs;
+};
+
+const inModReloadWindow = (): boolean => Date.now() < modReloadUntil;
+
+/** A dynamic import error caused by a mod, not by one of the app's own chunks.
+ * After a mod install/update the browser often drops the URL from the message, so the reload
+ * window is the only reliable signal; a loopback URL is reliable at any time. */
+export const isModChunkLoadError = (value: unknown): boolean => (
+    isChunkLoadError(value) && (isModChunkUrl(chunkUrlFromError(value)) || inModReloadWindow())
+);
 
 const errorText = (value: unknown): string => {
     if (value instanceof Error) return `${value.name}: ${value.message}`;
@@ -44,7 +60,7 @@ export const chunkUrlFromError = (value: unknown): string | null => {
     return match?.[0] ?? null;
 };
 
-const isModChunkUrl = (url: string | null): boolean => {
+export const isModChunkUrl = (url: string | null): boolean => {
     if (!url) return false;
     try {
         const parsed = new URL(url, window.location.href);
@@ -80,11 +96,10 @@ const rememberReloadMarker = (marker: string): void => {
  */
 export const recoverFromChunkLoadError = (value: unknown): boolean => {
     if (!isChunkLoadError(value) || typeof window === 'undefined') return false;
-    const url = chunkUrlFromError(value);
     // 模组客户端、locales 和静态资源走 127.0.0.1 的本地 HTTP 服务。它们加载失败属于模组运行错误，
     // 由模组自己的状态行报告；整页刷新会把 WebView 重建，用户看到的就是“安装模组后应用重启”。
-    if (isModChunkUrl(url)) {
-        console.warn('[Mods] ignoring a loopback mod chunk load failure; no app reload', value);
+    if (isModChunkLoadError(value)) {
+        console.warn('[Mods] ignoring a mod chunk load failure during mod reload; no app reload', value);
         return false;
     }
     const marker = markerFor(value);
@@ -101,6 +116,7 @@ export const recoverFromChunkLoadError = (value: unknown): boolean => {
 export const resetChunkLoadRecovery = (): void => {
     attemptedChunks.clear();
     reloadScheduled = false;
+    modReloadUntil = 0;
     try {
         const keys: string[] = [];
         for (let index = 0; index < window.sessionStorage.length; index += 1) {

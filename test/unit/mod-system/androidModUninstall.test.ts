@@ -73,6 +73,26 @@ describe('android user mod uninstall', () => {
         });
     });
 
+    it('passes the manifest repository and bugs links through for unlisted mods', async () => {
+        nativeMods.list.mockResolvedValue({
+            mods: [{
+                ...installedMod(),
+                manifest: JSON.stringify({
+                    id: 'user-mod',
+                    name: 'User Mod',
+                    version: '1.0.0',
+                    repository: 'https://github.com/example/user-mod',
+                    bugs: 'https://github.com/example/user-mod/issues',
+                }),
+            }],
+        });
+        const payload = await listAndroidMods();
+        expect(payload.mods.find((mod) => mod.id === 'user-mod')).toMatchObject({
+            repository: 'https://github.com/example/user-mod',
+            bugs: 'https://github.com/example/user-mod/issues',
+        });
+    });
+
     it('turns a source mod off when every source is disabled, and keeps its locale root', async () => {
         localStorage.setItem('mod_community_enabled', 'true');
         localStorage.setItem('mods_source_states', JSON.stringify({ 'folium.user-mod.lx': 'disabled' }));

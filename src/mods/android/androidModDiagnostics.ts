@@ -68,6 +68,7 @@ const readWorkBuddyBridgeTimingLines = async (): Promise<string[]> => {
     const value = timing as {
         at?: number;
         model?: string;
+        kind?: string;
         upstreamHeadersMs?: number;
         firstChunkMs?: number;
         firstTokenMs?: number;
@@ -79,6 +80,8 @@ const readWorkBuddyBridgeTimingLines = async (): Promise<string[]> => {
     };
     return [
         '  workbuddy bridge timing:'
+        + ` mod_ver=${typeof result?.version === 'string' ? result?.version : 'unknown'}`
+        + ` kind=${value.kind || 'chat'}`
         + ` at=${typeof value.at === 'number' ? new Date(value.at).toISOString() : 'unknown'}`
         + ` model=${value.model || '(unknown)'}`
         + ` upstream_headers=${formatBridgeMs(value.upstreamHeadersMs)}`

@@ -1,6 +1,6 @@
 import React from 'react';
 import i18n from '../../i18n/config';
-import { isChunkLoadError, recoverFromChunkLoadError, resetChunkLoadRecovery } from '../../utils/chunkLoadRecovery';
+import { isChunkLoadError, isModChunkLoadError, recoverFromChunkLoadError, resetChunkLoadRecovery } from '../../utils/chunkLoadRecovery';
 
 // 分包加载失败的最终兜底：React.lazy 的加载错误若没有被边界接住，会把整棵树卸载成白屏。
 // 这里只接管分包的加载错误（先触发一次自动刷新），其他错误仍按原路径向上抛，避免改变现有崩溃诊断。
@@ -17,6 +17,7 @@ class ChunkLoadBoundary extends React.Component<ChunkLoadBoundaryProps, ChunkLoa
     state: ChunkLoadBoundaryState = { error: null };
 
     static getDerivedStateFromError(error: unknown): ChunkLoadBoundaryState {
+        if (isModChunkLoadError(error)) return { error: null };
         return { error };
     }
 

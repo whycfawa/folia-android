@@ -4,6 +4,7 @@ import {
     isChunkLoadError,
     recoverFromChunkLoadError,
     resetChunkLoadRecovery,
+    markModReload,
 } from '../../../src/utils/chunkLoadRecovery';
 
 const createSessionStorage = () => {
@@ -73,5 +74,23 @@ describe('chunkLoadRecovery', () => {
 
         expect(recoverFromChunkLoadError(error)).toBe(false);
         expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('does not reload when a mod is reloading and the import error has no URL', () => {
+        const reload = vi.fn();
+        const sessionStorage = createSessionStorage();
+        vi.stubGlobal('window', {
+            location: { href: 'http://localhost/', reload },
+            sessionStorage,
+            setTimeout: (callback: () => void) => { callback(); },
+        });
+        markModReload(60_000);
+        try {
+            const error = new TypeError('Failed to fetch dynamically imported module');
+            expect(recoverFromChunkLoadError(error)).toBe(false);
+            expect(reload).not.toHaveBeenCalled();
+        } finally {
+            resetChunkLoadRecovery();
+        }
     });
 });

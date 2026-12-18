@@ -9,6 +9,7 @@ import {
     readBuiltinModEnabled, readCommunityModsEnabled, writeBuiltinModEnabled, writeCommunityModsEnabled,
 } from './androidModPrefs';
 import { androidModMarketBridge } from './androidModMarket';
+import { markModReload } from '../../utils/chunkLoadRecovery';
 import { androidNodeRpc, subscribeAndroidNodeRpc } from './androidNodeBridge';
 import {
     answerAndroidSourcesOnboarding, getAndroidSourceStates, setAndroidSourceState, setAndroidSourceStatesForMod,
@@ -110,6 +111,19 @@ interface FoliaNodePlugin {
 }
 
 const FoliaNode = registerPlugin<FoliaNodePlugin>('FoliaNode');
+
+/** 原生模组调用偶尔会卡住（Capacitor 的 promise 不 settle）；诊断/设置页要能在超时后继续。 */
+const withNativeTimeout = async <T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise,
+            new Promise<T>(resolve => { timer = setTimeout(() => resolve(fallback), ms); }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
+};
 
 export const isAndroidModsAvailable = (): boolean => isCapacitorAndroid();
 
@@ -259,6 +273,8 @@ const parseMod = (
         experimental: strings(manifest.experimental),
         embedOrigins: strings(manifest.embedOrigins),
         folia: text(manifest.folia) || null,
+        repository: text(manifest.repository) || null,
+        bugs: text(manifest.bugs) || null,
         hasMain,
         clientUrl,
         // 用户自己装进来的包：模组窗口把它当「社区模组」，开关关着时先按住。
@@ -316,7 +332,9 @@ export const listAndroidMods = async (): Promise<ModsListPayload> => {
     const mods = builtinMods();
     let userMods: ModRuntimeInfo[] = [];
     try {
-        const answer = await FoliaMods.list();
+        // A wedged native list (its Capacitor promise never settling) must not hang every reader — the
+        // Settings → Sources page waits on this and would stay blank forever. Bound it; built-ins still list.
+        const answer = await withNativeTimeout(FoliaMods.list(), 6000, { mods: [] });
         const natives = Array.isArray(answer?.mods) ? answer.mods : [];
         const holders = claimHolders(natives);
         const states = readAndroidSourceStates();
@@ -324,7 +342,7 @@ export const listAndroidMods = async (): Promise<ModsListPayload> => {
             .map((native) => parseMod(native, holders, states))
             .filter((mod): mod is ModRuntimeInfo => mod !== null);
         try {
-            const runtime = await FoliaNode.modStates();
+            const runtime = await withNativeTimeout(FoliaNode.modStates(), 2000, { json: undefined } as { json?: string });
             const parsed = runtime?.json ? JSON.parse(runtime.json) as { results?: Array<{ id?: string; loaded?: boolean; error?: string }> } : null;
             const failures = new Map((parsed?.results ?? [])
                 .filter((entry) => entry && entry.loaded === false && typeof entry.id === 'string')
@@ -369,6 +387,7 @@ export const setAndroidModEnabled = async (id: string, enabled: boolean): Promis
         return { ok: false, error: 'community-off', mods: (await listAndroidMods()).mods };
     }
     try {
+        markModReload();
         await FoliaMods.setEnabled({ id, enabled });
         return { ok: true, mods: (await listAndroidMods()).mods };
     } catch (error) {
@@ -382,6 +401,7 @@ export const setAndroidModEnabled = async (id: string, enabled: boolean): Promis
 
 export const importAndroidModZip = async (): Promise<{ imported?: string; canceled?: boolean; error?: string }> => {
     try {
+        markModReload();
         return await FoliaMods.importZip();
     } catch (error) {
         console.warn('[Mods] Android import failed', error);
@@ -391,6 +411,7 @@ export const importAndroidModZip = async (): Promise<{ imported?: string; cancel
 
 const removeNativeModDirectory = async (dir: string): Promise<boolean> => {
     try {
+        markModReload();
         const answer = await FoliaMods.remove({ id: dir });
         return answer?.deleted === true;
     } catch {

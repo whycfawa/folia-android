@@ -12,6 +12,19 @@ const STATES_KEY = 'mods_source_states';
 const ONBOARDING_KEY = 'mods_sources_onboarding';
 const STATE_VALUES: readonly ModSourceState[] = ['enabled', 'matching', 'disabled'];
 
+/** 用户模组列表偶尔卡住（原生调用不返回）时，仍要把内置音源这一层交出去，页面不能因此空白。 */
+const withTimeout = async <T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        return await Promise.race([
+            promise,
+            new Promise<T>(resolve => { timer = setTimeout(() => resolve(fallback), ms); }),
+        ]);
+    } finally {
+        if (timer !== undefined) clearTimeout(timer);
+    }
+};
+
 const readStates = (): Record<string, ModSourceState> => {
     try {
         const parsed: unknown = JSON.parse(getStoredString(STATES_KEY, '{}'));
@@ -71,7 +84,8 @@ const buildSourceStatesPayload = async (): Promise<{
     let userMods: ModRuntimeInfo[] = [];
     try {
         const { listAndroidMods } = await import('./androidModsBridge');
-        userMods = (await listAndroidMods()).mods;
+        const listed = await withTimeout(listAndroidMods(), 7000, null);
+        if (listed) userMods = listed.mods;
     } catch (error) {
         console.warn('[Mods] Android: could not read the user mods for the source list', error);
     }

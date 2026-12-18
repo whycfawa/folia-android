@@ -2,6 +2,7 @@ import { unzipSync, strFromU8 } from 'fflate';
 import shared from '../../../electron/modSystem/foliumShared.json';
 import type { ModAwesomeEntry, ModMarketCatalog, ModMarketCatalogResult, ModMarketOwner, ModRuntimeInfo } from '../types';
 import { getStoredString, setStoredString } from '../../stores/storagePrimitives';
+import { markModReload } from '../../utils/chunkLoadRecovery';
 
 // src/mods/android/androidModMarket.ts
 // 桌面版的模组市场在 electron/modSystem/market.cjs（读目录、README、按 SHA-256 校验后安装）；
@@ -356,6 +357,7 @@ const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: str
         if (!plugin?.installZipFromBase64) return { ok: false, error: 'market-install-unsupported' };
         let binary = '';
         for (let index = 0; index < response.bytes.length; index += 1) binary += String.fromCharCode(response.bytes[index]);
+        markModReload();
         const result = await plugin.installZipFromBase64({ id: entry.id, base64: btoa(binary) });
         if (!result.imported) return { ok: false, error: result.error || 'market-install-failed' };
         const { listAndroidMods } = await import('./androidModsBridge');
