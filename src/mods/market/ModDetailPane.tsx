@@ -163,7 +163,7 @@ export const ModDetailPane: React.FC<ModDetailPaneProps> = ({ item, narrow, cost
                 </button>
             ) : null}
             <div className="flex items-start gap-4">
-                <ModIcon item={item} size={64} />
+                <ModIcon item={item} size={64} eager />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                         <h3 className="truncate text-[17px] font-semibold text-[color:var(--st-t1)]">{item.name}</h3>

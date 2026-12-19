@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckSquare, ExternalLink, FlaskConical, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ModMarketProgress } from '../types';
@@ -18,28 +18,53 @@ const hueOf = (id: string) => {
     return AVATAR_HUES[hash % AVATAR_HUES.length];
 };
 
-/* The mod's picture, cut to a square from the middle; a letter on a colour of its id without one. */
-export const ModIcon: React.FC<{ item: ModViewItem; size: number }> = ({ item, size }) => {
+/*
+ * The mod's picture, cut to a square from the middle; a letter on a colour of its id without one.
+ * 目录里的封面是 124 张全尺寸 JPEG（多为 1280x720，解码后单张约 3.7MB）。侧栏默认把所有分类展开、
+ * 一次渲染全部行，若每行都立刻解码一张大图，安卓 WebView 渲染进程会被撑爆直接黑屏重载。所以每一行的
+ * 封面只在它滚动接近视口时才加载并异步解码——同屏解码十几张小图，而不是一次性解码上百张大图。
+ * `eager` 供始终可见的详情页头像使用，直接加载。
+ */
+export const ModIcon: React.FC<{ item: ModViewItem; size: number; eager?: boolean }> = ({ item, size, eager = false }) => {
     const preview = item.market?.preview?.url ?? null;
     const style: React.CSSProperties = { width: size, height: size, borderRadius: Math.round(size / 4.5) };
-    if (preview) {
-        return (
-            <span
-                aria-hidden
-                className="block shrink-0 bg-[var(--st-fill)] bg-cover bg-center"
-                style={{ ...style, backgroundImage: `url("${preview.replace(/"/g, '%22')}")` }}
-            />
-        );
-    }
+    const ref = useRef<HTMLSpanElement>(null);
+    const [shown, setShown] = useState(() => eager || !preview);
+    useEffect(() => {
+        if (shown || !preview) return;
+        const element = ref.current;
+        if (!element) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            setShown(true);
+            return;
+        }
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                setShown(true);
+                observer.disconnect();
+            }
+        }, { rootMargin: '200px' });
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [shown, preview]);
     const hue = hueOf(item.id);
     const letter = (item.name.trim().charAt(0) || item.id.charAt(0) || '?').toUpperCase();
     return (
         <span
+            ref={ref}
             aria-hidden
-            className="flex shrink-0 items-center justify-center font-semibold text-white"
-            style={{ ...style, fontSize: Math.round(size * 0.46), background: `linear-gradient(135deg, hsl(${hue} 52% 52%), hsl(${(hue + 36) % 360} 48% 40%))` }}
+            className="relative block shrink-0 overflow-hidden bg-[var(--st-fill)]"
+            style={shown && preview
+                ? style
+                : { ...style, background: `linear-gradient(135deg, hsl(${hue} 52% 52%), hsl(${(hue + 36) % 360} 48% 40%))` }}
         >
-            {letter}
+            {shown && preview ? (
+                <img src={preview} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+            ) : (
+                <span className="flex h-full w-full items-center justify-center font-semibold text-white" style={{ fontSize: Math.round(size * 0.46) }}>
+                    {letter}
+                </span>
+            )}
         </span>
     );
 };
