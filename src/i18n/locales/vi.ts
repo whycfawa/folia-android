@@ -508,6 +508,7 @@ export default {
     "enterLattice": "Mở Lattice",
     "playAll": "Phát tất cả",
     "enqueueAll": "Thêm vào hàng đợi",
+    "enqueueFiltered": "Thêm {{count}} bài vào hàng đợi",
     "seamBack": "Quay lại",
     "seamCollapseStrip": "Thu gọn thanh thông tin",
     "seamFoldStrip": "Gập thanh thông tin",
@@ -810,6 +811,8 @@ export default {
     "autoPlayOnLaunchOff": "Khôi phục bài trước và tạm dừng khi khởi động",
     "openHomeOnLaunch": "Mặc định mở trang chủ khi khởi động",
     "gpuPreferenceChanged": "Đã đổi GPU kết xuất đồ họa; vui lòng khởi động lại Folia để áp dụng",
+    "nativeSmtcChanged": "Đã đổi điều khiển phương tiện hệ thống; vui lòng khởi động lại Folia để áp dụng",
+    "nativeSmtcFailed": "Không đăng ký được điều khiển phương tiện hệ thống nên lần chạy này không có. Hãy tắt \"Folia tự đăng ký điều khiển phương tiện hệ thống\" trong Cài đặt → Desktop rồi khởi động lại Folia để khôi phục",
     "backgroundThrottlingOn": "Đã bật tiết kiệm tài nguyên chạy ngầm",
     "backgroundThrottlingOff": "Đã tắt tiết kiệm tài nguyên chạy ngầm",
     "uiZoomChanged": "Thu phóng giao diện: {{percent}}%",
@@ -2532,28 +2535,138 @@ export default {
         "title": "Tìm bài hát NetEase",
         "description": "Tìm trên NetEase Cloud Music"
       },
-      "settings-all-settings": { "title": "Tất cả cài đặt", "description": "Lưu mọi cài đặt có thể chuyển thành một tệp, hoặc nhập một tệp" },
-      "settings-local-library": { "title": "Cài đặt thư viện nội bộ", "description": "Mở cài đặt thư viện nội bộ: bổ sung trực tuyến, ưu tiên lời nội bộ, theo dõi thư mục và quy tắc bỏ qua" },
-      "settings-local-library-ignore": { "title": "Quy tắc bỏ qua thư mục nội bộ", "description": "Xem và sửa tệp .foliaignore của thư mục đã nhập, và đưa thư mục con bị bỏ qua trở lại" },
-      "local-library-auto-match-lyrics-toggle": { "title": "Bổ sung lời bài hát nội bộ trực tuyến", "description": "Bật hoặc tắt việc tìm lời trực tuyến khi bài nội bộ không có lời" },
-      "local-library-auto-match-title-toggle": { "title": "Bổ sung tên bài nội bộ trực tuyến", "description": "Bật hoặc tắt việc bổ sung tên bài mà tệp thiếu từ kết quả khớp trực tuyến" },
-      "local-library-auto-match-artists-toggle": { "title": "Bổ sung nghệ sĩ nội bộ trực tuyến", "description": "Bật hoặc tắt việc bổ sung nghệ sĩ mà tệp thiếu từ kết quả khớp trực tuyến" },
-      "local-library-auto-match-album-toggle": { "title": "Bổ sung album nội bộ trực tuyến", "description": "Bật hoặc tắt việc bổ sung album mà tệp thiếu từ kết quả khớp trực tuyến" },
-      "local-library-auto-match-cover-toggle": { "title": "Bổ sung ảnh bìa nội bộ trực tuyến", "description": "Bật hoặc tắt dùng ảnh bìa trực tuyến cho bài nội bộ không có ảnh bìa riêng" },
-      "local-library-fill-missing": { "title": "Khớp tất cả siêu dữ liệu nội bộ còn thiếu", "description": "Xếp hàng mọi bài nội bộ thiếu tên, nghệ sĩ, album hoặc ảnh bìa có công tắc đang bật" },
-      "local-library-restore-all": { "title": "Khôi phục mọi bài nội bộ về siêu dữ liệu tệp", "description": "Mở xác nhận để trả lại tên, nghệ sĩ, album và ảnh bìa mà khớp tự động đã thay đổi" },
-      "settings-visualizer-background": { "title": "Cài đặt nền", "description": "Mở trang nền: loại nền và các thiết lập hiệu ứng của nó" },
-      "lyric-fallback-toggle": { "title": "Dự phòng lời bài hát ẩn danh", "description": "Bật hoặc tắt việc lấy lời bài hát, thông tin bài hát và điệp khúc ẩn danh khi nền tảng chưa được cài hoặc chưa sẵn sàng" },
-      "playback-edit-local-song-info": { "title": "Khớp siêu dữ liệu cho bài hát hiện tại", "description": "Mở cửa sổ khớp siêu dữ liệu của bài hát nội bộ hiện tại để đổi tiêu đề, nghệ sĩ, album hoặc ảnh bìa" },
-      "playback-restore-file-metadata": { "title": "Khôi phục bài hát hiện tại về siêu dữ liệu tệp", "description": "Đưa tiêu đề, nghệ sĩ, album và ảnh bìa về giá trị trong tệp nếu đã bị tự khớp thay đổi; chỉnh sửa thủ công được giữ nguyên" },
-      "playback-match-lyrics": { "title": "Khớp lời cho bài hát hiện tại", "description": "Mở cửa sổ khớp lời của bài hát hiện tại để tìm trên từng nguồn lời và lưu bản đã chọn" },
-      "visualizer-tune": { "title": "Hiệu ứng thị giác: Tune", "description": "Chuyển sang Tune: lời bài hát pixel trôi trên khung cảnh ASCII, có một nhân vật nhỏ nghe cùng bạn" },
-      "background-nomand-dithering": { "title": "Nomand: Dithering", "description": "Vẽ ảnh Nomand thành điểm dithering theo màu chủ đề" },
-      "background-nomand-fluted-glass": { "title": "Nomand: Kính sọc", "description": "Nhìn ảnh Nomand qua lớp kính sọc" },
-      "background-nomand-paper-texture": { "title": "Nomand: Vân giấy", "description": "In ảnh Nomand lên giấy có vân" },
-      "background-nomand-halftone-dots": { "title": "Nomand: Chấm Halftone", "description": "In ảnh Nomand thành chấm halftone" },
-      "background-nomand-lens-distortion": { "title": "Nomand: Biến dạng ống kính", "description": "Bẻ cong ảnh Nomand qua ống kính có tán sắc màu" },
-      "background-nomand-ascii": { "title": "Nomand: ASCII", "description": "Vẽ ảnh Nomand thành các ký tự ASCII đung đưa" }
+      "settings-all-settings": {
+        "title": "Tất cả cài đặt",
+        "description": "Lưu mọi cài đặt có thể chuyển thành một tệp, hoặc nhập một tệp"
+      },
+      "settings-local-library": {
+        "title": "Cài đặt thư viện nội bộ",
+        "description": "Mở cài đặt thư viện nội bộ: bổ sung trực tuyến, ưu tiên lời nội bộ, theo dõi thư mục và quy tắc bỏ qua"
+      },
+      "settings-local-library-ignore": {
+        "title": "Quy tắc bỏ qua thư mục nội bộ",
+        "description": "Xem và sửa tệp .foliaignore của thư mục đã nhập, và đưa thư mục con bị bỏ qua trở lại"
+      },
+      "local-library-auto-match-lyrics-toggle": {
+        "title": "Bổ sung lời bài hát nội bộ trực tuyến",
+        "description": "Bật hoặc tắt việc tìm lời trực tuyến khi bài nội bộ không có lời"
+      },
+      "local-library-auto-match-title-toggle": {
+        "title": "Bổ sung tên bài nội bộ trực tuyến",
+        "description": "Bật hoặc tắt việc bổ sung tên bài mà tệp thiếu từ kết quả khớp trực tuyến"
+      },
+      "local-library-auto-match-artists-toggle": {
+        "title": "Bổ sung nghệ sĩ nội bộ trực tuyến",
+        "description": "Bật hoặc tắt việc bổ sung nghệ sĩ mà tệp thiếu từ kết quả khớp trực tuyến"
+      },
+      "local-library-auto-match-album-toggle": {
+        "title": "Bổ sung album nội bộ trực tuyến",
+        "description": "Bật hoặc tắt việc bổ sung album mà tệp thiếu từ kết quả khớp trực tuyến"
+      },
+      "local-library-auto-match-cover-toggle": {
+        "title": "Bổ sung ảnh bìa nội bộ trực tuyến",
+        "description": "Bật hoặc tắt dùng ảnh bìa trực tuyến cho bài nội bộ không có ảnh bìa riêng"
+      },
+      "local-library-fill-missing": {
+        "title": "Khớp tất cả siêu dữ liệu nội bộ còn thiếu",
+        "description": "Xếp hàng mọi bài nội bộ thiếu tên, nghệ sĩ, album hoặc ảnh bìa có công tắc đang bật"
+      },
+      "local-library-restore-all": {
+        "title": "Khôi phục mọi bài nội bộ về siêu dữ liệu tệp",
+        "description": "Mở xác nhận để trả lại tên, nghệ sĩ, album và ảnh bìa mà khớp tự động đã thay đổi"
+      },
+      "settings-visualizer-background": {
+        "title": "Cài đặt nền",
+        "description": "Mở trang nền: loại nền và các thiết lập hiệu ứng của nó"
+      },
+      "lyric-fallback-toggle": {
+        "title": "Dự phòng lời bài hát ẩn danh",
+        "description": "Bật hoặc tắt việc lấy lời bài hát, thông tin bài hát và điệp khúc ẩn danh khi nền tảng chưa được cài hoặc chưa sẵn sàng"
+      },
+      "playback-edit-local-song-info": {
+        "title": "Khớp siêu dữ liệu cho bài hát hiện tại",
+        "description": "Mở cửa sổ khớp siêu dữ liệu của bài hát nội bộ hiện tại để đổi tiêu đề, nghệ sĩ, album hoặc ảnh bìa"
+      },
+      "playback-restore-file-metadata": {
+        "title": "Khôi phục bài hát hiện tại về siêu dữ liệu tệp",
+        "description": "Đưa tiêu đề, nghệ sĩ, album và ảnh bìa về giá trị trong tệp nếu đã bị tự khớp thay đổi; chỉnh sửa thủ công được giữ nguyên"
+      },
+      "playback-match-lyrics": {
+        "title": "Khớp lời cho bài hát hiện tại",
+        "description": "Mở cửa sổ khớp lời của bài hát hiện tại để tìm trên từng nguồn lời và lưu bản đã chọn"
+      },
+      "visualizer-tune": {
+        "title": "Hiệu ứng thị giác: Tune",
+        "description": "Chuyển sang Tune: lời bài hát pixel trôi trên khung cảnh ASCII, có một nhân vật nhỏ nghe cùng bạn"
+      },
+      "background-nomand-dithering": {
+        "title": "Nomand: Dithering",
+        "description": "Vẽ ảnh Nomand thành điểm dithering theo màu chủ đề"
+      },
+      "background-nomand-fluted-glass": {
+        "title": "Nomand: Kính sọc",
+        "description": "Nhìn ảnh Nomand qua lớp kính sọc"
+      },
+      "background-nomand-paper-texture": {
+        "title": "Nomand: Vân giấy",
+        "description": "In ảnh Nomand lên giấy có vân"
+      },
+      "background-nomand-halftone-dots": {
+        "title": "Nomand: Chấm Halftone",
+        "description": "In ảnh Nomand thành chấm halftone"
+      },
+      "background-nomand-lens-distortion": {
+        "title": "Nomand: Biến dạng ống kính",
+        "description": "Bẻ cong ảnh Nomand qua ống kính có tán sắc màu"
+      },
+      "background-nomand-ascii": {
+        "title": "Nomand: ASCII",
+        "description": "Vẽ ảnh Nomand thành các ký tự ASCII đung đưa"
+      },
+      "clear-handwriting-stroke-cache": {
+        "title": "Xóa bộ nhớ đệm nét chữ viết tay",
+        "description": "Xóa kết quả thứ tự nét của phông chữ đã lưu; sẽ được tính lại ở nền khi cần"
+      },
+      "settings-native-smtc": {
+        "title": "Cài đặt điều khiển phương tiện hệ thống",
+        "description": "Đi tới điều khiển phương tiện hệ thống của Folia và kích thước ảnh bìa"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "Điều khiển phương tiện hệ thống của Folia",
+        "description": "Bật/tắt việc Folia tự đăng ký điều khiển phương tiện hệ thống Windows thay cho Chromium; áp dụng sau khi khởi động lại"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "Ảnh bìa điều khiển phương tiện: Gốc",
+        "description": "Gửi ảnh bìa gốc cho điều khiển phương tiện hệ thống"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "Ảnh bìa điều khiển phương tiện: 1024 px",
+        "description": "Gửi ảnh bìa tối đa 1024 điểm ảnh cho điều khiển phương tiện hệ thống"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "Ảnh bìa điều khiển phương tiện: 512 px",
+        "description": "Gửi ảnh bìa tối đa 512 điểm ảnh cho điều khiển phương tiện hệ thống"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "Ảnh bìa điều khiển phương tiện: 300 px",
+        "description": "Gửi ảnh bìa tối đa 300 điểm ảnh cho điều khiển phương tiện hệ thống"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "Dải thông tin trang chủ rộng",
+        "description": "Trên màn hình rộng, mở dải thông tin trang chủ thành gáy sách và trang mục lục, hoặc giữ dải hẹp"
+      },
+      "visualizer-miro": {
+        "title": "Miro",
+        "description": "Chuyển sang Miro với lời bài hát viết tay trên các đường lượn sóng"
+      },
+      "visualizer-nebbia-direct-write": {
+        "title": "Nebbia · Viết trực tiếp",
+        "description": "Viết lời bài hát rõ nét trên nền kính mờ, không có vệt lau hay giọt nước. Tắt để khôi phục kính và chuyển cảnh."
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "Bấm bài chỉ phát kết quả lọc",
+        "description": "Bật hoặc tắt: khi đang lọc danh sách phát, bấm một bài chỉ đưa các bài đã lọc vào hàng đợi thay vì cả danh sách"
+      }
     }
   },
   "ui": {
@@ -2768,7 +2881,8 @@ export default {
     "enterThemeName": "Nhập tên chủ đề...",
     "viewLyricsTimeline": "Xem dòng thời gian lời bài hát",
     "trashDislike": "Bỏ qua / Không thích",
-    "cloudDrive": "Ổ đĩa đám mây"
+    "cloudDrive": "Ổ đĩa đám mây",
+    "visualizerMiro": "Miro"
   },
   "panel": {
     "cover": "Ảnh bìa",
@@ -2909,11 +3023,11 @@ export default {
       "update": "Cập nhật",
       "updateTo": "Cập nhật lên v{{version}}",
       "uninstall": "Gỡ cài đặt",
-       "uninstallConfirmTitle": "Gỡ cài đặt mod?",
-       "uninstallConfirmDesc": "Thư mục của “{{id}}” sẽ bị xóa vĩnh viễn. Không thể khôi phục.",
-       "unsupportedTitle": "Mod này không được hỗ trợ trên Android",
-       "unsupportedDesc": "“{{name}}” là mod dành riêng cho máy tính; các tính năng chính (lời bài hát trên thanh tác vụ/thanh menu, cửa sổ nổi trên màn hình nền, Wallpaper Engine, cầu nối media hệ thống, phím tắt toàn cục, v.v.) không hoạt động trên Android. Vẫn cài đặt?",
-       "unsupportedInstallAnyway": "Vẫn cài đặt",
+      "uninstallConfirmTitle": "Gỡ cài đặt mod?",
+      "uninstallConfirmDesc": "Thư mục của “{{id}}” sẽ bị xóa vĩnh viễn. Không thể khôi phục.",
+      "unsupportedTitle": "Mod này không được hỗ trợ trên Android",
+      "unsupportedDesc": "“{{name}}” là mod dành riêng cho máy tính; các tính năng chính (lời bài hát trên thanh tác vụ/thanh menu, cửa sổ nổi trên màn hình nền, Wallpaper Engine, cầu nối media hệ thống, phím tắt toàn cục, v.v.) không hoạt động trên Android. Vẫn cài đặt?",
+      "unsupportedInstallAnyway": "Vẫn cài đặt",
       "enable": "Bật",
       "disable": "Tắt",
       "tryLoad": "Vẫn thử tải",
@@ -2926,7 +3040,7 @@ export default {
       "installed": "Đã cài “{{name}}”",
       "updated": "Đã cập nhật “{{name}}”",
       "uninstalled": "Đã gỡ {{id}}; thư mục của nó nằm trong thùng rác",
-       "uninstalledPermanently": "Đã gỡ {{id}} (các tệp đã bị xóa)",
+      "uninstalledPermanently": "Đã gỡ {{id}} (các tệp đã bị xóa)",
       "phase": {
         "download": "Đang tải…",
         "verify": "Đang kiểm tra…",
@@ -2998,6 +3112,7 @@ export default {
         "visualizer_beatEffects": "Bật và chỉnh hiệu ứng theo nhịp",
         "visualizer_background": "Đổi nền trình phát",
         "visualizer_animationIntensity": "Thay đổi cường độ hoạt ảnh",
+        "visualizer_scene": "Đổi cảnh trình phát",
         "theme_write": "Phủ chủ đề riêng lên chủ đề bài hát",
         "render_export": "Xuất video",
         "net_fetch": "Dùng mạng",
@@ -3005,7 +3120,8 @@ export default {
         "stageLayers": "Vẽ lớp phủ lên trình phát",
         "platform_netease_read": "Đọc dữ liệu bằng tài khoản NetEase của bạn",
         "platform_netease_write": "Thay đổi nội dung bằng tài khoản NetEase của bạn"
-      }
+      },
+      "tabPreview": "Xem trước"
     },
     "trustRevoked": "Tệp của mod này đã thay đổi kể từ lần xác nhận trước nên đã tự động tắt. Hãy kiểm tra nguồn rồi bật lại.",
     "devSourceHint": "Mod nguồn phát triển: sau khi xác nhận, chỉnh sửa tệp vẫn giữ nguyên quyền phê duyệt (chỉ dành cho bản dựng phát triển).",
@@ -3150,7 +3266,7 @@ export default {
       "no-expired-range": "Không có mod hết phạm vi phiên bản nào để cho phép",
       "range-override-failed": "Không cho phép được: {{value}}",
       "uninstall-not-user-mod": "Chỉ gỡ được ở đây các mod trong thư mục mod của người dùng",
-       "uninstall-ambiguous": "Có nhiều mod cùng có id kê khai “{{value}}”, không xác định được cần gỡ cái nào. Hãy xóa thủ công trong thư mục mod",
+      "uninstall-ambiguous": "Có nhiều mod cùng có id kê khai “{{value}}”, không xác định được cần gỡ cái nào. Hãy xóa thủ công trong thư mục mod",
       "uninstall-trash-failed": "Không chuyển được thư mục mod vào thùng rác. Mod đã dừng; bạn có thể xóa nó trong thư mục mod",
       "uninstall-failed": "Gỡ cài đặt thất bại: {{value}}",
       "market-mod-not-found": "Chợ mod không có mod này",
@@ -3202,7 +3318,8 @@ export default {
     "enable": "Bật",
     "disable": "Tắt",
     "remove": "Xóa",
-    "experimental": "Thử nghiệm"
+    "experimental": "Thử nghiệm",
+    "visualizerSceneHint": "Chuyển cảnh của trình phát (trừ chất lượng, cài đặt và sơ đồ ghế riêng của từng cảnh)."
   },
   "account": {
     "syncData": "Đồng bộ dữ liệu",
@@ -3462,7 +3579,9 @@ export default {
     "signIn": "Đăng nhập",
     "openSetup": "Thiết lập phát nhạc",
     "contentRestricted": "Nội dung {{provider}} bị hạn chế",
-    "noteContentRestricted": "Chủ sở hữu bản quyền hạn chế bài này tại đây; hãy thử bài khác hoặc nền tảng khác"
+    "noteContentRestricted": "Chủ sở hữu bản quyền hạn chế bài này tại đây; hãy thử bài khác hoặc nền tảng khác",
+    "retryLaterIn": "{{provider}} yêu cầu thử lại sau {{seconds}} giây",
+    "signInRequired": "{{provider}}: đăng nhập để phát"
   },
   "home": {
     "foliaEmpty": "Chưa có danh sách phát. Hãy tạo mới, hoặc thêm bài hát từ bất kỳ nguồn nào bằng “Thêm vào danh sách phát”.",
@@ -3969,7 +4088,7 @@ export default {
     "track": "Bài hát",
     "album": "Album",
     "auto": "Cân bằng thông minh",
-    "subtitle": "ReplayGain",
+    "subtitle": "ReplayGain"
   },
   "settings": {
     "lyricMatchPriority": "Ưu tiên khớp lời",
@@ -4706,10 +4825,10 @@ export default {
     "openPlayerOnLaunch": "Vào giao diện phát khi khởi động",
     "openPlayerOnLaunchDesc": "Mở giao diện phát khi khởi động ứng dụng. Tuân theo \"Chế độ xem khi nhấn Phát\": nếu chọn Lattice, khởi động sẽ mở hàng đợi Lattice.",
     "wallpaperMode": "Chế độ hình nền",
-    "wallpaperModeDesc": "Đưa cửa sổ xuống đáy màn hình nền làm hình nền lời bài hát cố định. Không hỗ trợ phím tắt bàn phím.",
+    "wallpaperModeDesc": "Đưa cửa sổ xuống đáy màn hình nền làm hình nền lời bài hát cố định. Phím điều khiển không dùng được; ô nhập văn bản mở cửa sổ gõ nhỏ để dùng bàn phím và bộ gõ.",
     "wallpaperModeMacPermissionHint": "Chế độ hình nền Mac cần quyền Giám sát đầu vào: bật Folia trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Giám sát đầu vào, sau đó khởi động lại ứng dụng.",
     "wallpaperEnterConfirmTitle": "Vào chế độ hình nền?",
-    "wallpaperEnterConfirmDesc": "Cửa sổ sẽ chìm xuống đáy màn hình nền và hiển thị như hình nền lời bài hát. Cửa sổ sẽ không thể đóng, thu nhỏ hay di chuyển, bàn phím cũng không tác động được vào ứng dụng.\n\nĐể thoát, mở menu Folia ở khay hệ thống (thanh menu trên macOS) và nhấp lại vào \"Chế độ hình nền\".",
+    "wallpaperEnterConfirmDesc": "Cửa sổ sẽ chìm xuống đáy màn hình nền và hiển thị như hình nền lời bài hát. Cửa sổ sẽ không thể đóng, thu nhỏ hay di chuyển, các phím điều khiển cũng không tác động được vào ứng dụng; ô nhập văn bản sẽ mở một cửa sổ gõ nhỏ để bàn phím và bộ gõ hoạt động.\n\nĐể thoát, mở menu Folia ở khay hệ thống (thanh menu trên macOS) và nhấp lại vào \"Chế độ hình nền\".",
     "wallpaperEnterConfirmAction": "Vào chế độ hình nền",
     "wallpaperDisplay": "Màn hình hình nền",
     "wallpaperDisplayDesc": "Màn hình hiển thị trong chế độ hình nền",
@@ -5977,7 +6096,45 @@ export default {
     "urlBackgroundUploadImage": "Tải ảnh lên",
     "urlBackgroundReplaceImage": "Thay ảnh",
     "urlBackgroundImageBadge": "Ảnh cục bộ",
-    "urlBackgroundImageReadFailed": "Không đọc được ảnh. Hãy thử tệp khác."
+    "urlBackgroundImageReadFailed": "Không đọc được ảnh. Hãy thử tệp khác.",
+    "bravaisHomeWideSeam": "Dải thông tin trang chủ rộng",
+    "bravaisHomeWideSeamDesc": "Khi cửa sổ đủ rộng (từ 1100px), dải thông tin trang chủ mở thành hai cột: gáy sách và trang mục lục, với thẻ, mục và lối tắt mỗi thứ một dòng. Khi tắt, trang chủ giữ dải hẹp ở mọi độ rộng. Dải thông tin nằm ngang luôn là một hàng và không bị ảnh hưởng.",
+    "handwriting": "Nét chữ viết tay",
+    "handwritingHint": "Viết các chữ CJK đang hát theo thứ tự nét bằng mô hình thứ tự nét",
+    "fumeHandwriting": "Nét chữ viết tay",
+    "fumeHandwritingHint": "Viết các chữ CJK đang hát theo thứ tự nét bằng mô hình thứ tự nét",
+    "beatEffect_nebbiaSnowRide": "Xe Lướt Tuyết",
+    "beatEffect_nebbiaSnowRideDesc": "Tuyết rơi và chiếc xe của Nebbia đi theo bài hát do HTDemucs tách ra. Tuyết theo giọng hát: hát càng to, tuyết rơi ngoài cửa sổ càng nhiều và bám trên kính càng dày; xe xóc theo tiếng trống kick thay vì ngẫu nhiên. Tuyết rơi và xóc mỗi thứ có cường độ riêng; ở mức 0 thì không có tuyết hoặc không xóc. Khi bài chưa phân tích xong, tuyết đi theo dải tần giọng hát của bản phối và xe xóc ngẫu nhiên. Chỉ có tác dụng khi cảnh bên ngoài là phố tuyết.",
+    "beatEffectPart_nebbiaSnow": "Cường độ tuyết rơi",
+    "nebbiaDirectWrite": "Viết trực tiếp",
+    "nebbiaDirectWriteHint": "Viết lời bài hát rõ nét trên nền kính mờ, không có vệt lau hay giọt nước. Tắt để khôi phục kính và chuyển cảnh.",
+    "nebbiaDirectFade": "Mờ dần",
+    "nebbiaBehind_snowNight": "Phố tuyết rơi",
+    "nebbiaSnowGroundMelt": "Tốc độ tan tuyết trên mặt đất",
+    "nebbiaSnowGroundLight": "Độ sáng tuyết trên mặt đất",
+    "miroTransparent": "Nền trong suốt",
+    "miroTransparentHint": "Ẩn giấy và sóng để hiện nền đã chọn hoặc màn hình nền khi trình phát trong suốt.",
+    "miroKeywordColors": "Màu từ khóa",
+    "miroThemeColorMix": "Tỷ lệ màu chủ đề",
+    "miroThemeColorMixHint": "0% giữ màu gốc của Miro. Ở 100%, giấy, sóng, lời bài hát và phụ đề theo màu chủ đề.",
+    "systemMediaControls": "Điều khiển phương tiện hệ thống",
+    "nativeSmtc": "Folia tự đăng ký điều khiển phương tiện hệ thống",
+    "nativeSmtcDesc": "Thay cho điều khiển phương tiện hệ thống (SMTC) có sẵn của Chromium: các phần mềm đọc nội dung đang phát như Wallpaper Engine sẽ nhận được ảnh bìa nét hơn. Cả công cụ Web và HiFi đều dùng nó, phím media và bảng điều khiển hệ thống vẫn hoạt động khi đầu ra HiFi độc quyền. Có hiệu lực sau khi khởi động lại",
+    "nativeSmtcNote": "Điều khiển có sẵn của Chromium thu nhỏ ảnh bìa xuống tối đa 150 điểm ảnh; muốn ảnh bìa lớn hơn cần bật công tắc này. Khi bật, điều khiển của Chromium sẽ tắt nên hệ thống chỉ hiện một phiên Folia",
+    "nativeSmtcRegistered": "Đã đăng ký",
+    "nativeSmtcFailed": "Đăng ký thất bại",
+    "nativeSmtcRestartNotice": "Có hiệu lực sau khi Folia khởi động lại",
+    "nativeSmtcUnavailable": "Không dùng được trên máy này",
+    "nativeSmtcUnavailableNotice": "Máy này không có thành phần điều khiển phương tiện hệ thống của Windows; lần chạy này vẫn do Chromium cung cấp như trước",
+    "nativeSmtcFailedNotice": "Lần chạy này không có điều khiển phương tiện hệ thống: tắt công tắc này rồi khởi động lại Folia để khôi phục",
+    "nativeSmtcCoverSize": "Kích thước ảnh bìa",
+    "nativeSmtcCoverSizeDesc": "Cạnh dài nhất của ảnh bìa gửi cho điều khiển phương tiện hệ thống; Gốc không thu nhỏ và có dung lượng lớn nhất",
+    "nativeSmtcCoverSizeOriginal": "Gốc",
+    "trackClickFilteredQueue": "Bấm bài chỉ phát kết quả lọc",
+    "trackClickFilteredQueueDesc": "Khi đang lọc một danh sách phát, album, thư mục hoặc danh sách bài hát khác, bấm vào một bài sẽ chỉ đưa các bài đang hiện vào hàng đợi. Khi tắt, cả danh sách được đưa vào hàng đợi, bắt đầu từ bài bạn bấm; bộ lọc chỉ thu hẹp phần hiển thị. Phát tất cả, phát ngẫu nhiên và thêm vào hàng đợi không bị ảnh hưởng: khi đang lọc, chúng luôn dùng các bài đã lọc.",
+    "settingsHeadingAiThemeDecorations": "Trang trí lời bài hát",
+    "aiThemeDecorations": "Màu từ khóa và biểu tượng lời bài hát",
+    "aiThemeDecorationsDesc": "Bật/tắt màu từ khóa và biểu tượng chủ đề. Nội dung chủ đề đã lưu không thay đổi."
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6166,6 +6323,37 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Danh sách phát QQ Music riêng tư",
         "description": "Sau khi đăng nhập, danh sách phát riêng tư của bạn nay có thể tải bài hát với phân trang thực tế. Máy chủ tự lưu trữ cần chạy qq-music-api 3.1.2 trở lên; phiên bản cũ hơn sẽ tự động quay về cơ chế dự phòng, và danh sách phát không đọc được sẽ báo rõ là danh sách không công khai thay vì hiển thị trống."
+      }
+    },
+    "v0_8_5": {
+      "intro": "Chào mừng bạn đến với 0.8.5, Neve Update. Ngắm lời bài hát hiện lên từng nét trong đêm tuyết và chỉnh thời gian từng từ trong trình chỉnh sửa FIA tích hợp.",
+      "fiaEditor": {
+        "title": "Trình chỉnh sửa lời bài hát FIA",
+        "description": "Kéo các từ trên dòng thời gian để căn giờ, lặp lại từng câu và sửa lời gốc hoặc bản dịch. Áp dụng thay đổi cho bài đang phát hoặc mở tệp .fia và lưu một bản sao đã chỉnh sửa."
+      },
+      "miro": {
+        "title": "Miro · Lời bài hát viết tay",
+        "description": "Những đường mảnh trôi trên nền giấy màu ấm ban ngày và nền xanh lam ban đêm. Lời bài hát hiện ra từng nét theo giọng hát. Bạn có thể hiển thị cả bản dịch và phiên âm Latinh."
+      },
+      "handwriting": {
+        "title": "Lời bài hát viết tay",
+        "description": "Bật Nét chữ viết tay trong Classic, Partita, Fume hoặc Cadenza để chữ Hán và kana được viết theo giọng hát. Nebbia cũng có thể viết theo phông chữ bạn chọn. Tạo nét mới cần có WebGPU."
+      },
+      "snowRide": {
+        "title": "Nebbia · Viết trực tiếp và tuyết đêm",
+        "description": "Nhấn biểu tượng bút bên phải để bật Viết trực tiếp, bỏ qua lớp kính mờ và giọt nước. Tắt để khôi phục cài đặt cũ. Bật Xe Lướt Tuyết ở Phố tuyết rơi. Sau khi phân tích bài hát, tuyết rơi theo độ lớn của giọng hát và xe buýt nảy theo nhịp trống kick."
+      },
+      "localCovers": {
+        "title": "Ảnh bìa cho nhạc cục bộ",
+        "description": "Bài hát thiếu ảnh bìa có thể dùng ảnh bìa album. Khi đối sánh cả thư mục, bạn có thể thay ảnh bìa cục bộ bằng ảnh trực tuyến. Mặc định Folia kiểm tra tên album nếu có. Bạn có thể khôi phục ảnh gốc."
+      },
+      "remotePlayback": {
+        "title": "Spotify Connect",
+        "description": "Bật Connect ở chế độ phát tiêu chuẩn của Spotify để xem và điều khiển Folia từ điện thoại hoặc thiết bị khác. Tính năng này mặc định tắt và chưa hỗ trợ chế độ Soloist."
+      },
+      "windowsMedia": {
+        "title": "Điều khiển đa phương tiện trên Windows",
+        "description": "Cho phép Folia tự đăng ký điều khiển đa phương tiện trong Cài đặt → Desktop rồi khởi động lại. Bạn có thể chọn kích thước ảnh bìa và dùng phím đa phương tiện ngay cả khi xuất HiFi độc quyền."
       }
     },
     "v0_8_4": {
@@ -7683,7 +7871,9 @@ export default {
     "clickAgain": "Bấm thêm một lần để chọn thư mục của \"{{folder}}\"."
   },
   "externalSources": {
-    "sourceNames": { "netease": "NetEase Cloud Music" },
+    "sourceNames": {
+      "netease": "NetEase Cloud Music"
+    },
     "title": "Folia không còn tích hợp {{name}}",
     "description": "Từ phiên bản này Folia không còn đi kèm {{name}}. Tiếp theo:",
     "onboardingDescription": "{{name}} được chọn ở trang khởi đầu chưa được cài. Tiếp theo:",
@@ -7735,6 +7925,9 @@ export default {
       "nothingToFill": "Không cần bổ sung: tệp đã đủ",
       "nothingNew": "Đã tìm thấy nhưng không có gì để bổ sung",
       "notFound": "Không tìm thấy",
+      "near": "Khác nghệ sĩ, chưa dùng",
+      "nearHint": "Có bài trùng tên, thời lượng và album nhưng khác nghệ sĩ ghi trong tệp nên chưa được dùng ({{count}}). Nếu thấy đúng, có thể dùng tất cả: chỉ bổ sung những gì thẻ của tệp còn thiếu. Bỏ chọn những bài không muốn trước.",
+      "applyNear": "Dùng kết quả gần đúng ({{count}})",
       "failed": "Thất bại",
       "coverFailed": "tải ảnh bìa thất bại",
       "skipped": "Đã bỏ qua, lần này không bổ sung gì",
@@ -7742,7 +7935,11 @@ export default {
       "notReady": "Chưa đọc xong thẻ của tệp; hãy thử lại sau",
       "switchesOff": "Các công tắc bổ sung trực tuyến cho tên, nghệ sĩ, album và ảnh bìa đều tắt nên không khớp gì.",
       "noSource": "Hiện không có nguồn nào khớp được bài hát nội bộ nên không khớp gì.",
-      "openSettings": "Mở cài đặt thư viện nội bộ"
+      "openSettings": "Mở cài đặt thư viện nội bộ",
+      "replaceCover": "Thay ảnh bìa có sẵn trong tệp bằng ảnh bìa trực tuyến",
+      "replaceCoverHint": "Nếu đã có tên album, mặc định chỉ thay khi tên trùng khớp. Chọn “Dùng thông tin nội bộ” để khôi phục.",
+      "allowDifferentAlbum": "Lần này cho phép tên album khác hoặc thiếu (có thể dùng ảnh bìa phiên bản khác)",
+      "replaceCoverSwitchOff": "Công tắc ảnh bìa trực tuyến đang tắt nên không thể thay"
     }
   },
   "librarySuiteOnboarding": {
@@ -9079,7 +9276,7 @@ export default {
       },
       "desktop": {
         "windowNormal": "Khác biệt lớn nhất giữa bản desktop và trình duyệt là ba tính năng này, và không tính năng nào nằm bên trong ứng dụng: một tính năng đổi vị trí cửa sổ trên desktop, một nằm ở khay hệ thống, và một là cửa sổ thứ hai. Bắt đầu từ cửa sổ chính thông thường này.",
-        "wallpaper": "Chế độ hình nền hạ cửa sổ xuống đáy desktop: ẩn viền và thanh tiêu đề, lời bài hát trải thẳng lên desktop, biểu tượng và các cửa sổ khác vẫn phủ lên trên bình thường. Điểm đánh đổi là: bàn phím không còn tác động được ở chế độ này.",
+        "wallpaper": "Chế độ hình nền hạ cửa sổ xuống đáy desktop: ẩn viền và thanh tiêu đề, lời bài hát trải thẳng lên desktop, biểu tượng và các cửa sổ khác vẫn phủ lên trên bình thường. Điểm đánh đổi là: các phím điều khiển không còn tác động được ở chế độ này; ô nhập văn bản mở một cửa sổ gõ nhỏ để dùng bàn phím và bộ gõ.",
         "wallpaperExit": "Điều này đồng nghĩa không thể thoát chế độ hình nền bằng cách nhấp vào cửa sổ. Hãy dùng “Chế độ hình nền” trong menu khay hệ thống, hoặc tìm lệnh tương ứng trong cửa sổ lệnh.",
         "trayIcon": "Biểu tượng ở góc thanh tác vụ là biểu tượng khay của Folia. Cài đặt · Desktop có thể đặt thu nhỏ thẳng về khay hệ thống — cửa sổ chính rời thanh tác vụ, nhưng phát nhạc không dừng và phím phương tiện hệ thống vẫn hoạt động.",
         "trayMenu": "Nhấp vào biểu tượng khay sẽ mở cột này: mọi thao tác đều làm được mà không cần mở cửa sổ chính — hiện/ẩn cửa sổ, mở cửa sổ điều khiển, nền trong suốt, nhấp xuyên thấu, luôn trên cùng, ẩn biểu tượng thanh tác vụ, lời bài hát Desktop, chế độ hình nền, đặt lại cửa sổ, thoát. Ở chế độ hình nền, đây là cách duy nhất để thoát.",
@@ -9361,5 +9558,48 @@ export default {
       "startFailed": "Soloist không khởi động được.",
       "failed": "Thao tác không thành công; nhật ký vận hành có ghi lý do."
     }
+  },
+  "fia": {
+    "external": "Sửa tệp FIA ngoài",
+    "fileHint": "Thả hoặc chọn tệp .fia rồi lưu bản sao mà không thay đổi bài hiện tại.",
+    "pick": "Chọn tệp .fia",
+    "temporary": "Chỉ áp dụng cho lần phát này",
+    "edit": "Sửa cả dòng",
+    "wordText": "Nội dung từ",
+    "addTranslation": "Thêm bản dịch",
+    "loop": "Lặp dòng hiện tại",
+    "zoom": "Thu phóng dòng thời gian",
+    "guide": "Kéo số để tua, vạch để cuộn, cạnh để chỉnh thời gian",
+    "follow": "Theo dõi phát",
+    "head": "Vị trí phát",
+    "timeline": "Dòng thời gian",
+    "from": "Bắt đầu",
+    "to": "Kết thúc",
+    "done": "Xong",
+    "audio": "Tải âm thanh nghe thử",
+    "title": "Trình sửa lời FIA",
+    "hint": "Nghe thử, chỉnh thời gian từng từ và sửa lời",
+    "failed": "Không thể mở trình sửa lời",
+    "drag": "Kéo cạnh để chỉnh, kéo giữa để di chuyển, nhấn thước để nghe",
+    "out": "Thu nhỏ",
+    "in": "Phóng to",
+    "keep": "Sửa tiếp",
+    "discard": "Bỏ thay đổi",
+    "download": "Tải .fia",
+    "apply": "Áp dụng",
+    "applyFailed": "Không thể áp dụng lời bài hát. Bản nháp vẫn còn, hãy thử lại hoặc tải tệp .fia.",
+    "applyHint": "Thay thế lời đã nhập cho bài này.",
+    "switched": "Đã đổi bài. Bạn vẫn có thể tải bản nháp.",
+    "pause": "Tạm dừng",
+    "play": "Phát",
+    "listen": "Nghe từ trước vùng chọn",
+    "locate": "Tìm dòng hiện tại",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "line": "Cả dòng",
+    "start": "Bắt đầu (ms)",
+    "end": "Kết thúc (ms)",
+    "text": "Lời (khi sửa sẽ tính lại thời gian từng từ trong dòng)",
+    "translation": "Bản dịch"
   }
 } as const;

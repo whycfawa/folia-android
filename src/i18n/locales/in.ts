@@ -508,6 +508,7 @@ export default {
     "enterLattice": "Buka Lattice",
     "playAll": "Putar semua",
     "enqueueAll": "Tambah ke antrean",
+    "enqueueFiltered": "Tambah {{count}} lagu ke antrean",
     "seamBack": "Kembali",
     "seamCollapseStrip": "Ciutkan strip info",
     "seamFoldStrip": "Lipat strip info",
@@ -810,6 +811,8 @@ export default {
     "autoPlayOnLaunchOff": "Sesi terakhir akan dipulihkan dalam keadaan dijeda",
     "openHomeOnLaunch": "Buka halaman beranda secara default saat dibuka",
     "gpuPreferenceChanged": "GPU render diubah; mulai ulang Folia untuk menerapkannya",
+    "nativeSmtcChanged": "Kontrol media sistem diubah; mulai ulang Folia untuk menerapkannya",
+    "nativeSmtcFailed": "Kontrol media sistem tidak dapat didaftarkan, jadi tidak ada untuk sesi ini. Matikan \"Folia mendaftarkan kontrol media sistem sendiri\" di Pengaturan → Desktop lalu mulai ulang Folia untuk memulihkannya",
     "backgroundThrottlingOn": "Pembatasan latar belakang aktif",
     "backgroundThrottlingOff": "Pembatasan latar belakang nonaktif",
     "uiZoomChanged": "Zoom antarmuka: {{percent}}%",
@@ -2532,28 +2535,138 @@ export default {
         "title": "Cari lagu NetEase",
         "description": "Cari di NetEase Cloud Music"
       },
-      "settings-all-settings": { "title": "Semua pengaturan", "description": "Simpan semua pengaturan yang dapat dipindahkan sebagai satu berkas, atau impor satu" },
-      "settings-local-library": { "title": "Pengaturan pustaka lokal", "description": "Buka pengaturan pustaka lokal: pengisian online, prioritas lirik lokal, pemantauan folder, dan aturan abaikan" },
-      "settings-local-library-ignore": { "title": "Aturan abaikan folder lokal", "description": "Lihat dan sunting file .foliaignore folder yang diimpor, dan kembalikan subfolder yang diabaikan" },
-      "local-library-auto-match-lyrics-toggle": { "title": "Isi lirik lagu lokal secara online", "description": "Aktifkan atau matikan pencarian lirik online saat lagu lokal tidak punya lirik" },
-      "local-library-auto-match-title-toggle": { "title": "Isi judul lagu lokal secara online", "description": "Aktifkan atau matikan pengisian judul yang tidak ada di file dari kecocokan online" },
-      "local-library-auto-match-artists-toggle": { "title": "Isi artis lagu lokal secara online", "description": "Aktifkan atau matikan pengisian artis yang tidak ada di file dari kecocokan online" },
-      "local-library-auto-match-album-toggle": { "title": "Isi album lagu lokal secara online", "description": "Aktifkan atau matikan pengisian album yang tidak ada di file dari kecocokan online" },
-      "local-library-auto-match-cover-toggle": { "title": "Isi sampul lagu lokal secara online", "description": "Aktifkan atau matikan sampul online untuk lagu lokal tanpa sampul sendiri" },
-      "local-library-fill-missing": { "title": "Cocokkan semua metadata lokal yang kosong", "description": "Antrekan setiap lagu lokal yang kehilangan judul, artis, album, atau sampul yang sakelarnya aktif" },
-      "local-library-restore-all": { "title": "Pulihkan semua lagu lokal ke metadata file", "description": "Buka konfirmasi untuk mengembalikan judul, artis, album, dan sampul yang diubah pencocokan otomatis" },
-      "settings-visualizer-background": { "title": "Pengaturan latar", "description": "Buka halaman latar: jenis latar dan pengaturan efeknya" },
-      "lyric-fallback-toggle": { "title": "Cadangan lirik anonim", "description": "Aktifkan atau matikan pengambilan lirik, info lagu, dan reff secara anonim saat platform tidak terpasang atau belum siap" },
-      "playback-edit-local-song-info": { "title": "Cocokkan metadata lagu saat ini", "description": "Buka jendela pencocokan metadata lagu lokal saat ini untuk mengubah judul, artis, album, atau sampulnya" },
-      "playback-restore-file-metadata": { "title": "Pulihkan lagu saat ini ke metadata file", "description": "Kembalikan judul, artis, album, dan sampul dari file jika diubah oleh pencocokan otomatis; suntingan manual tetap" },
-      "playback-match-lyrics": { "title": "Cocokkan lirik lagu saat ini", "description": "Buka jendela pencocokan lirik lagu saat ini untuk mencari di tiap sumber lirik dan menyimpan yang dipilih" },
-      "visualizer-tune": { "title": "Visualizer: Tune", "description": "Beralih ke Tune: lirik piksel melayang di atas pemandangan ASCII, ditemani karakter kecil yang ikut mendengarkan" },
-      "background-nomand-dithering": { "title": "Nomand: Dithering", "description": "Gambar Nomand sebagai dither berwarna tema" },
-      "background-nomand-fluted-glass": { "title": "Nomand: Kaca Bergelombang", "description": "Tampilkan gambar Nomand di balik kaca bergelombang" },
-      "background-nomand-paper-texture": { "title": "Nomand: Tekstur Kertas", "description": "Cetak gambar Nomand di atas kertas bertekstur" },
-      "background-nomand-halftone-dots": { "title": "Nomand: Titik Halftone", "description": "Cetak gambar Nomand sebagai titik halftone" },
-      "background-nomand-lens-distortion": { "title": "Nomand: Distorsi Lensa", "description": "Lengkungkan gambar Nomand lewat lensa dengan dispersi warna" },
-      "background-nomand-ascii": { "title": "Nomand: ASCII", "description": "Gambar Nomand sebagai glyph ASCII yang berayun" }
+      "settings-all-settings": {
+        "title": "Semua pengaturan",
+        "description": "Simpan semua pengaturan yang dapat dipindahkan sebagai satu berkas, atau impor satu"
+      },
+      "settings-local-library": {
+        "title": "Pengaturan pustaka lokal",
+        "description": "Buka pengaturan pustaka lokal: pengisian online, prioritas lirik lokal, pemantauan folder, dan aturan abaikan"
+      },
+      "settings-local-library-ignore": {
+        "title": "Aturan abaikan folder lokal",
+        "description": "Lihat dan sunting file .foliaignore folder yang diimpor, dan kembalikan subfolder yang diabaikan"
+      },
+      "local-library-auto-match-lyrics-toggle": {
+        "title": "Isi lirik lagu lokal secara online",
+        "description": "Aktifkan atau matikan pencarian lirik online saat lagu lokal tidak punya lirik"
+      },
+      "local-library-auto-match-title-toggle": {
+        "title": "Isi judul lagu lokal secara online",
+        "description": "Aktifkan atau matikan pengisian judul yang tidak ada di file dari kecocokan online"
+      },
+      "local-library-auto-match-artists-toggle": {
+        "title": "Isi artis lagu lokal secara online",
+        "description": "Aktifkan atau matikan pengisian artis yang tidak ada di file dari kecocokan online"
+      },
+      "local-library-auto-match-album-toggle": {
+        "title": "Isi album lagu lokal secara online",
+        "description": "Aktifkan atau matikan pengisian album yang tidak ada di file dari kecocokan online"
+      },
+      "local-library-auto-match-cover-toggle": {
+        "title": "Isi sampul lagu lokal secara online",
+        "description": "Aktifkan atau matikan sampul online untuk lagu lokal tanpa sampul sendiri"
+      },
+      "local-library-fill-missing": {
+        "title": "Cocokkan semua metadata lokal yang kosong",
+        "description": "Antrekan setiap lagu lokal yang kehilangan judul, artis, album, atau sampul yang sakelarnya aktif"
+      },
+      "local-library-restore-all": {
+        "title": "Pulihkan semua lagu lokal ke metadata file",
+        "description": "Buka konfirmasi untuk mengembalikan judul, artis, album, dan sampul yang diubah pencocokan otomatis"
+      },
+      "settings-visualizer-background": {
+        "title": "Pengaturan latar",
+        "description": "Buka halaman latar: jenis latar dan pengaturan efeknya"
+      },
+      "lyric-fallback-toggle": {
+        "title": "Cadangan lirik anonim",
+        "description": "Aktifkan atau matikan pengambilan lirik, info lagu, dan reff secara anonim saat platform tidak terpasang atau belum siap"
+      },
+      "playback-edit-local-song-info": {
+        "title": "Cocokkan metadata lagu saat ini",
+        "description": "Buka jendela pencocokan metadata lagu lokal saat ini untuk mengubah judul, artis, album, atau sampulnya"
+      },
+      "playback-restore-file-metadata": {
+        "title": "Pulihkan lagu saat ini ke metadata file",
+        "description": "Kembalikan judul, artis, album, dan sampul dari file jika diubah oleh pencocokan otomatis; suntingan manual tetap"
+      },
+      "playback-match-lyrics": {
+        "title": "Cocokkan lirik lagu saat ini",
+        "description": "Buka jendela pencocokan lirik lagu saat ini untuk mencari di tiap sumber lirik dan menyimpan yang dipilih"
+      },
+      "visualizer-tune": {
+        "title": "Visualizer: Tune",
+        "description": "Beralih ke Tune: lirik piksel melayang di atas pemandangan ASCII, ditemani karakter kecil yang ikut mendengarkan"
+      },
+      "background-nomand-dithering": {
+        "title": "Nomand: Dithering",
+        "description": "Gambar Nomand sebagai dither berwarna tema"
+      },
+      "background-nomand-fluted-glass": {
+        "title": "Nomand: Kaca Bergelombang",
+        "description": "Tampilkan gambar Nomand di balik kaca bergelombang"
+      },
+      "background-nomand-paper-texture": {
+        "title": "Nomand: Tekstur Kertas",
+        "description": "Cetak gambar Nomand di atas kertas bertekstur"
+      },
+      "background-nomand-halftone-dots": {
+        "title": "Nomand: Titik Halftone",
+        "description": "Cetak gambar Nomand sebagai titik halftone"
+      },
+      "background-nomand-lens-distortion": {
+        "title": "Nomand: Distorsi Lensa",
+        "description": "Lengkungkan gambar Nomand lewat lensa dengan dispersi warna"
+      },
+      "background-nomand-ascii": {
+        "title": "Nomand: ASCII",
+        "description": "Gambar Nomand sebagai glyph ASCII yang berayun"
+      },
+      "clear-handwriting-stroke-cache": {
+        "title": "Hapus cache goresan tulisan tangan",
+        "description": "Hapus hasil urutan goresan font yang tersimpan; akan dihitung ulang di latar belakang saat diperlukan"
+      },
+      "settings-native-smtc": {
+        "title": "Pengaturan kontrol media sistem",
+        "description": "Lompat ke kontrol media sistem milik Folia dan ukuran sampulnya"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "Kontrol media sistem milik Folia",
+        "description": "Alihkan Folia mendaftarkan kontrol media sistem Windows menggantikan Chromium; berlaku setelah dimulai ulang"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "Sampul kontrol media sistem: Asli",
+        "description": "Berikan sampul asli ke kontrol media sistem"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "Sampul kontrol media sistem: 1024 px",
+        "description": "Berikan sampul paling besar 1024 piksel ke kontrol media sistem"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "Sampul kontrol media sistem: 512 px",
+        "description": "Berikan sampul paling besar 512 piksel ke kontrol media sistem"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "Sampul kontrol media sistem: 300 px",
+        "description": "Berikan sampul paling besar 300 piksel ke kontrol media sistem"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "Strip info beranda lebar",
+        "description": "Di layar lebar, buka strip info beranda sebagai punggung buku dan halaman daftar isi, atau tetap pakai strip sempit"
+      },
+      "visualizer-miro": {
+        "title": "Miro",
+        "description": "Beralih ke Miro untuk lirik tulisan tangan di atas garis mengalir"
+      },
+      "visualizer-nebbia-direct-write": {
+        "title": "Nebbia · Tulisan langsung",
+        "description": "Tulis lirik dengan jelas di atas kaca buram tanpa bekas usapan atau tetesan air. Matikan untuk memulihkan kaca dan transisi."
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "Lagu yang diklik hanya memutar hasil filter",
+        "description": "Nyalakan atau matikan: saat playlist difilter, mengklik lagu hanya memasukkan lagu hasil filter ke antrean, bukan seluruh playlist"
+      }
     }
   },
   "ui": {
@@ -2768,7 +2881,8 @@ export default {
     "enterThemeName": "Masukkan nama tema...",
     "viewLyricsTimeline": "Lihat Timeline Lirik",
     "trashDislike": "Buang / Tidak Suka",
-    "cloudDrive": "Cloud Drive"
+    "cloudDrive": "Cloud Drive",
+    "visualizerMiro": "Miro"
   },
   "panel": {
     "cover": "Sampul",
@@ -2998,6 +3112,7 @@ export default {
         "visualizer_beatEffects": "Menyalakan dan mengatur efek ketukan",
         "visualizer_background": "Mengganti latar pemutar",
         "visualizer_animationIntensity": "Mengubah intensitas animasi",
+        "visualizer_scene": "Mengganti adegan pemutar",
         "theme_write": "Memasang temanya sendiri di atas tema lagu",
         "render_export": "Mengekspor video",
         "net_fetch": "Memakai jaringan",
@@ -3005,7 +3120,8 @@ export default {
         "stageLayers": "Menggambar lapisan di atas pemutar",
         "platform_netease_read": "Membaca data dengan akun NetEase Anda",
         "platform_netease_write": "Mengubah isi akun NetEase Anda"
-      }
+      },
+      "tabPreview": "Pratinjau"
     },
     "trustRevoked": "Berkas mod ini berubah sejak terakhir Anda konfirmasi, jadi mod dinonaktifkan otomatis. Periksa sumbernya, lalu aktifkan kembali.",
     "devSourceHint": "Mod di direktori pengembangan: setelah dikonfirmasi, mengubah berkasnya tidak membatalkan persetujuan (hanya build pengembangan).",
@@ -3202,7 +3318,8 @@ export default {
     "enable": "Aktifkan",
     "disable": "Nonaktifkan",
     "remove": "Hapus",
-    "experimental": "Eksperimental"
+    "experimental": "Eksperimental",
+    "visualizerSceneHint": "Mengganti adegan pemutar (kecuali kualitas, pengaturan, dan peta kursi setiap adegan)."
   },
   "account": {
     "syncData": "Sinkronkan Data",
@@ -3462,7 +3579,9 @@ export default {
     "signIn": "Masuk",
     "openSetup": "Pengaturan pemutaran",
     "contentRestricted": "Konten {{provider}} dibatasi",
-    "noteContentRestricted": "Lagu ini dibatasi pemegang hak di sini; coba lagu lain atau platform lain"
+    "noteContentRestricted": "Lagu ini dibatasi pemegang hak di sini; coba lagu lain atau platform lain",
+    "retryLaterIn": "{{provider}}: coba lagi dalam {{seconds}} detik",
+    "signInRequired": "{{provider}}: masuk untuk memutar"
   },
   "home": {
     "foliaEmpty": "Belum ada playlist. Buat satu, atau tambahkan lagu dari sumber mana pun lewat “Tambahkan ke playlist”.",
@@ -3969,7 +4088,7 @@ export default {
     "track": "Mode Trek",
     "album": "Mode Album",
     "auto": "Penyeimbang Pintar",
-    "subtitle": "ReplayGain",
+    "subtitle": "ReplayGain"
   },
   "settings": {
     "lyricMatchPriority": "Prioritas pencocokan lirik",
@@ -4706,10 +4825,10 @@ export default {
     "openPlayerOnLaunch": "Buka tampilan pemutaran saat diluncurkan",
     "openPlayerOnLaunchDesc": "Membuka tampilan pemutaran saat aplikasi dimulai. Mengikuti \"Tampilan yang dibuka Putar\": jika Lattice dipilih, peluncuran membuka kolase antrean.",
     "wallpaperMode": "Mode wallpaper",
-    "wallpaperModeDesc": "Jendela diturunkan ke dasar desktop sebagai wallpaper lirik. Keyboard tidak tersedia",
+    "wallpaperModeDesc": "Jendela diturunkan ke dasar desktop sebagai wallpaper lirik. Tombol kontrol tidak tersedia; kolom teks membuka jendela ketik kecil untuk keyboard dan IME",
     "wallpaperModeMacPermissionHint": "Mode wallpaper Mac memerlukan Input Monitoring: aktifkan Folia di Pengaturan Sistem → Privasi & Keamanan → Input Monitoring, lalu mulai ulang aplikasi.",
     "wallpaperEnterConfirmTitle": "Masuk ke mode wallpaper?",
-    "wallpaperEnterConfirmDesc": "Jendela akan turun ke dasar desktop dan tetap di sana sebagai wallpaper lirik. Jendela tidak dapat lagi ditutup, diminimalkan, atau dipindahkan, dan keyboard tidak dapat menjangkau aplikasi.\n\nUntuk keluar, buka menu Folia di system tray (bilah menu di macOS) lalu klik \"Mode Wallpaper\" lagi.",
+    "wallpaperEnterConfirmDesc": "Jendela akan turun ke dasar desktop dan tetap di sana sebagai wallpaper lirik. Jendela tidak dapat lagi ditutup, diminimalkan, atau dipindahkan, dan tombol kontrol tidak dapat menjangkau aplikasi; kolom teks akan membuka jendela ketik kecil tempat keyboard dan IME bekerja.\n\nUntuk keluar, buka menu Folia di system tray (bilah menu di macOS) lalu klik \"Mode Wallpaper\" lagi.",
     "wallpaperEnterConfirmAction": "Masuk ke mode wallpaper",
     "wallpaperDisplay": "Layar wallpaper",
     "wallpaperDisplayDesc": "Layar yang dipakai mode wallpaper",
@@ -5977,7 +6096,45 @@ export default {
     "nativeStageDescSub": "Matikan untuk kembali ke panggung WebView; kontrol, pengaturan, dan mod tetap ada.",
     "phoneFitDesc": "Memaksa tata letak ponsel yang ringkas agar tab, pengaturan, dan efek audio tetap muat di layar ponsel lanskap atau beresolusi tinggi. Nonaktif secara bawaan dan tidak mengubah tata letak desktop upstream.",
     "autoHideCommandPaletteButton": "Sembunyikan otomatis tombol palette perintah",
-    "autoHideCommandPaletteButtonDesc": "Tombol palette perintah di bawah tersembunyi saat diam dan kembali saat disentuh."
+    "autoHideCommandPaletteButtonDesc": "Tombol palette perintah di bawah tersembunyi saat diam dan kembali saat disentuh.",
+    "bravaisHomeWideSeam": "Strip info beranda lebar",
+    "bravaisHomeWideSeamDesc": "Saat jendela cukup lebar (1100px atau lebih), strip info beranda terbuka menjadi dua kolom, punggung buku dan halaman daftar isi, dengan tab, bagian, dan pintasan satu per baris. Jika dimatikan, beranda tetap memakai strip sempit di semua lebar. Strip info horizontal selalu berupa baris dan tidak terpengaruh.",
+    "handwriting": "Goresan Tulisan Tangan",
+    "handwritingHint": "Menulis aksara CJK yang sedang dinyanyikan sesuai urutan goresan dengan model urutan goresan",
+    "fumeHandwriting": "Goresan Tulisan Tangan",
+    "fumeHandwritingHint": "Menulis aksara CJK yang sedang dinyanyikan sesuai urutan goresan dengan model urutan goresan",
+    "nebbiaDirectWrite": "Tulisan langsung",
+    "nebbiaDirectWriteHint": "Tulis lirik dengan jelas di atas kaca buram tanpa bekas usapan atau tetesan air. Matikan untuk memulihkan kaca dan transisi.",
+    "nebbiaDirectFade": "Memudar",
+    "nebbiaBehind_snowNight": "Jalanan bersalju",
+    "nebbiaSnowGroundMelt": "Kecepatan mencair salju di tanah",
+    "nebbiaSnowGroundLight": "Kecerahan salju di tanah",
+    "beatEffect_nebbiaSnowRide": "Perjalanan Salju",
+    "beatEffect_nebbiaSnowRideDesc": "Salju jatuh dan bus Nebbia mengikuti lagu yang dipisahkan HTDemucs. Salju mengikuti vokal: makin keras nyanyiannya, makin banyak salju yang jatuh di luar dan makin tebal yang menempel di kaca; bus terguncang mengikuti kick drum, bukan acak. Salju dan guncangan masing-masing punya kekuatan sendiri; di 0 tidak ada salju atau guncangan. Sebelum lagu selesai dianalisis, salju mengikuti rentang vokal dari campuran dan bus terguncang acak. Hanya berlaku saat pandangan luar adalah jalan bersalju.",
+    "beatEffectPart_nebbiaSnow": "Kekuatan salju",
+    "miroTransparent": "Latar transparan",
+    "miroTransparentHint": "Sembunyikan kertas dan gelombang untuk menampilkan latar pilihan atau desktop saat pemutar transparan.",
+    "miroKeywordColors": "Warna kata kunci",
+    "miroThemeColorMix": "Porsi warna tema",
+    "miroThemeColorMixHint": "0% memakai warna asli Miro. Pada 100%, kertas, gelombang, lirik dan subtitel mengikuti tema.",
+    "systemMediaControls": "Kontrol media sistem",
+    "nativeSmtc": "Folia mendaftarkan kontrol media sistem sendiri",
+    "nativeSmtcDesc": "Menggantikan kontrol media sistem (SMTC) bawaan Chromium: program yang membaca apa yang sedang diputar, seperti Wallpaper Engine, mendapat sampul yang lebih tajam. Mesin Web dan HiFi sama-sama memakainya, dan tombol media serta panel sistem tetap berfungsi saat output HiFi eksklusif. Berlaku setelah dimulai ulang",
+    "nativeSmtcNote": "Kontrol bawaan Chromium mengecilkan sampul menjadi paling besar 150 piksel; sampul yang lebih besar memerlukan sakelar ini. Selama aktif, kontrol Chromium dimatikan sehingga sistem hanya menampilkan satu sesi Folia",
+    "nativeSmtcRegistered": "Terdaftar",
+    "nativeSmtcFailed": "Gagal mendaftar",
+    "nativeSmtcRestartNotice": "Berlaku setelah Folia dimulai ulang",
+    "nativeSmtcUnavailable": "Tidak tersedia di PC ini",
+    "nativeSmtcUnavailableNotice": "Komponen kontrol media sistem Windows tidak tersedia di PC ini; untuk sesi ini kontrol tetap disediakan oleh Chromium",
+    "nativeSmtcFailedNotice": "Tidak ada kontrol media sistem untuk sesi ini: matikan sakelar ini lalu mulai ulang Folia untuk memulihkannya",
+    "nativeSmtcCoverSize": "Ukuran sampul",
+    "nativeSmtcCoverSizeDesc": "Sisi terpanjang sampul yang diberikan ke kontrol media sistem; Asli tidak diubah ukurannya dan paling besar",
+    "nativeSmtcCoverSizeOriginal": "Asli",
+    "trackClickFilteredQueue": "Lagu yang diklik hanya memutar hasil filter",
+    "trackClickFilteredQueueDesc": "Saat playlist, album, folder, atau daftar lagu lain sedang difilter, mengklik lagu hanya memasukkan lagu hasil filter ke antrean. Jika mati, seluruh daftar dimasukkan ke antrean, mulai dari lagu yang diklik; filter hanya mempersempit tampilan. Putar semua, putar acak, dan tambah ke antrean tidak terpengaruh: saat filter aktif, semuanya selalu memakai lagu hasil filter.",
+    "settingsHeadingAiThemeDecorations": "Dekorasi lirik",
+    "aiThemeDecorations": "Warna kata kunci dan ikon lirik",
+    "aiThemeDecorationsDesc": "Mengaktifkan atau menonaktifkan pewarnaan kata kunci dan ikon tema. Isi tema yang tersimpan tidak berubah."
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6166,6 +6323,37 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Playlist Pribadi QQ Music",
         "description": "Setelah masuk, playlist pribadi buatan Anda kini dapat memuat lagu dengan paging sungguhan. Backend yang di-host sendiri harus memakai qq-music-api 3.1.2 atau lebih baru; backend lama beralih otomatis, dan playlist yang tidak dapat dibaca kini menjelaskan bahwa playlist itu tidak publik, alih-alih tampil kosong tanpa keterangan."
+      }
+    },
+    "v0_8_5": {
+      "intro": "Selamat datang di 0.8.5, Neve Update. Nikmati lirik yang ditulis goresan demi goresan di malam bersalju dan atur waktu tiap kata di editor FIA bawaan.",
+      "fiaEditor": {
+        "title": "Editor lirik FIA",
+        "description": "Seret kata di linimasa untuk mengatur waktunya, ulangi satu baris, lalu edit lirik atau terjemahan. Terapkan perubahan pada lagu yang diputar atau buka berkas .fia dan simpan salinan hasil suntingan."
+      },
+      "miro": {
+        "title": "Miro · Lirik tulisan tangan",
+        "description": "Garis tipis mengalir di atas kertas bernuansa hangat pada siang hari dan latar biru pada malam hari. Lirik ditulis goresan demi goresan mengikuti vokal. Terjemahan dan romanisasi juga bisa ditampilkan."
+      },
+      "handwriting": {
+        "title": "Lirik tulisan tangan",
+        "description": "Aktifkan Goresan Tulisan Tangan di Luminous, Partita, Fume atau Mindscape agar aksara Han dan kana ditulis mengikuti vokal. Nebbia juga bisa mengikuti bentuk font pilihan Anda. Pembuatan goresan baru memerlukan WebGPU."
+      },
+      "snowRide": {
+        "title": "Nebbia · Tulisan langsung dan salju",
+        "description": "Ketuk ikon pena di kanan untuk mengaktifkan Tulisan langsung tanpa embun atau tetesan air. Matikan untuk memulihkan pengaturan semula. Aktifkan Perjalanan Salju di Jalanan bersalju. Setelah lagu dianalisis, lebatnya salju mengikuti vokal dan bus berguncang mengikuti bas drum."
+      },
+      "localCovers": {
+        "title": "Sampul musik lokal",
+        "description": "Lagu tanpa sampul bisa memakai sampul albumnya. Saat mencocokkan folder, Anda bisa mengganti sampul lokal dengan sampul daring. Folia memeriksa nama album yang tersedia secara default. Sampul asli bisa dipulihkan."
+      },
+      "remotePlayback": {
+        "title": "Spotify Connect",
+        "description": "Aktifkan Connect di mode pemutaran standar Spotify untuk melihat dan mengendalikan pemutaran Folia dari ponsel atau perangkat lain. Fitur ini nonaktif secara default dan tidak tersedia di mode Soloist."
+      },
+      "windowsMedia": {
+        "title": "Kontrol media Windows",
+        "description": "Izinkan Folia mendaftarkan kontrol media sendiri di Pengaturan → Desktop, lalu mulai ulang Folia. Anda bisa memilih ukuran sampul dan memakai tombol media bahkan saat menggunakan keluaran HiFi eksklusif."
       }
     },
     "v0_8_4": {
@@ -7681,7 +7869,9 @@ export default {
     "clickAgain": "Klik sekali lagi untuk memilih folder \"{{folder}}\"."
   },
   "externalSources": {
-    "sourceNames": { "netease": "NetEase Cloud Music" },
+    "sourceNames": {
+      "netease": "NetEase Cloud Music"
+    },
     "title": "Folia tidak lagi menyertakan {{name}}",
     "description": "Mulai versi ini Folia tidak lagi menyertakan {{name}}. Selanjutnya:",
     "onboardingDescription": "{{name}} yang dicentang di panduan awal tidak terpasang. Selanjutnya:",
@@ -7733,6 +7923,9 @@ export default {
       "nothingToFill": "Tidak perlu diisi: file sudah lengkap",
       "nothingNew": "Ditemukan, tetapi tidak ada yang bisa diisi",
       "notFound": "Tidak ditemukan",
+      "near": "Artis berbeda, tidak diambil",
+      "nearHint": "Lagu dengan judul, durasi, dan album yang sama tetapi artis yang berbeda dari yang tertulis di file tidak diambil ({{count}}). Jika sudah benar, ambil sekaligus: hanya yang tidak ada di tag file yang diisi. Hapus centang yang tidak diinginkan terlebih dahulu.",
+      "applyNear": "Ambil kecocokan dekat ({{count}})",
       "failed": "Gagal",
       "coverFailed": "unduhan sampul gagal",
       "skipped": "Dilewati, kali ini tidak ada yang dilengkapi",
@@ -7740,7 +7933,11 @@ export default {
       "notReady": "Tag file belum terbaca; coba lagi nanti",
       "switchesOff": "Sakelar pengisian online untuk judul, artis, album, dan sampul semuanya mati, jadi tidak ada yang dicocokkan.",
       "noSource": "Saat ini tidak ada sumber yang bisa mencocokkan lagu lokal, jadi tidak ada yang dicocokkan.",
-      "openSettings": "Buka pengaturan pustaka lokal"
+      "openSettings": "Buka pengaturan pustaka lokal",
+      "replaceCover": "Ganti sampul bawaan file dengan sampul online",
+      "replaceCoverHint": "Jika album lokal memiliki nama, secara default nama album harus sama. Pilih “Gunakan info lokal” untuk memulihkan sampul.",
+      "allowDifferentAlbum": "Izinkan nama album berbeda atau kosong kali ini (sampul mungkin dari edisi lain)",
+      "replaceCoverSwitchOff": "Sakelar sampul online mati, jadi tidak ada yang bisa diganti"
     }
   },
   "librarySuiteOnboarding": {
@@ -9077,7 +9274,7 @@ export default {
       },
       "desktop": {
         "windowNormal": "Perbedaan terbesar antara versi desktop dan peramban ada pada tiga hal ini, dan tak satu pun berada di dalam aplikasi: satu mengubah posisi jendela di desktop, satu tinggal di system tray, satu lagi jendela kedua. Mulai dari jendela utama biasa ini.",
-        "wallpaper": "Mode wallpaper menenggelamkannya ke dasar desktop: bingkai dan bilah judul hilang, lirik terhampar langsung di desktop, dengan ikon dan jendela lain menumpuk di atasnya seperti biasa. Harganya tertulis di pengaturan — keyboard tidak lagi menjangkaunya dalam mode ini.",
+        "wallpaper": "Mode wallpaper menenggelamkannya ke dasar desktop: bingkai dan bilah judul hilang, lirik terhampar langsung di desktop, dengan ikon dan jendela lain menumpuk di atasnya seperti biasa. Harganya tertulis di pengaturan — tombol kontrol tidak lagi menjangkaunya dalam mode ini; kolom teks membuka jendela ketik kecil untuk keyboard dan IME.",
         "wallpaperExit": "Artinya kamu tidak bisa keluar dari mode wallpaper dengan mengklik jendelanya. Gunakan “Mode Wallpaper” di menu tray, atau cari perintah yang sama di jendela perintah.",
         "trayIcon": "Yang di sudut bilah tugas ini adalah ikon tray Folia. Pengaturan · Desktop bisa membuat minimize langsung masuk ke tray — jendela utamanya meninggalkan bilah tugas, tetapi pemutaran tidak berhenti dan tombol media sistem tetap bekerja.",
         "trayMenu": "Mengklik ikon tray membuka kolom ini: semua yang bisa dilakukan tanpa membuka jendela utama — tampilkan/sembunyikan jendela, buka jendela remote, latar transparan, klik tembus, selalu di atas, sembunyikan ikon bilah tugas, lirik desktop, mode wallpaper, reset jendela, keluar. Dalam mode wallpaper, inilah satu-satunya jalan keluar.",
@@ -9359,5 +9556,48 @@ export default {
       "startFailed": "Soloist gagal berjalan.",
       "failed": "Tidak berhasil; log runtime menjelaskan sebabnya."
     }
+  },
+  "fia": {
+    "external": "Edit berkas FIA eksternal",
+    "fileHint": "Letakkan atau pilih berkas .fia dan simpan salinan tanpa mengubah lagu saat ini.",
+    "pick": "Pilih berkas .fia",
+    "temporary": "Terapkan hanya untuk pemutaran ini",
+    "edit": "Edit seluruh baris",
+    "wordText": "Teks kata",
+    "addTranslation": "Tambahkan terjemahan",
+    "loop": "Ulangi baris ini",
+    "zoom": "Zoom linimasa",
+    "guide": "Seret angka untuk mencari, garis skala untuk menggeser, tepi untuk mengatur waktu",
+    "follow": "Ikuti pemutaran",
+    "head": "Posisi putar",
+    "timeline": "Linimasa",
+    "from": "Mulai",
+    "to": "Akhir",
+    "done": "Selesai",
+    "audio": "Muat audio pratinjau",
+    "title": "Editor lirik FIA",
+    "hint": "Pratinjau, atur waktu tiap kata dan edit lirik",
+    "failed": "Tidak dapat membuka editor lirik",
+    "drag": "Seret tepi untuk mengatur waktu, bagian tengah untuk memindah, klik skala untuk mendengar",
+    "out": "Perkecil",
+    "in": "Perbesar",
+    "keep": "Lanjut mengedit",
+    "discard": "Buang perubahan",
+    "download": "Unduh .fia",
+    "apply": "Terapkan",
+    "applyFailed": "Lirik tidak dapat diterapkan. Draf Anda masih ada. Coba lagi atau unduh berkas .fia.",
+    "applyHint": "Mengganti lirik yang diimpor untuk lagu ini.",
+    "switched": "Lagu berubah. Draf masih bisa diunduh.",
+    "pause": "Jeda",
+    "play": "Putar",
+    "listen": "Dengarkan dari sebelum pilihan",
+    "locate": "Cari baris saat ini",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "line": "Seluruh baris",
+    "start": "Mulai (md)",
+    "end": "Akhir (md)",
+    "text": "Lirik (mengedit akan menghitung ulang waktu kata di baris ini)",
+    "translation": "Terjemahan"
   }
 } as const;

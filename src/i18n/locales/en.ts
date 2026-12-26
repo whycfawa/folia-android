@@ -508,6 +508,7 @@ export default {
     "enterLattice": "Open Lattice",
     "playAll": "Play all",
     "enqueueAll": "Add to queue",
+    "enqueueFiltered": "Queue {{count}} songs",
     "seamBack": "Back",
     "seamCollapseStrip": "Collapse the info strip",
     "seamFoldStrip": "Fold the info strip",
@@ -810,6 +811,8 @@ export default {
     "autoPlayOnLaunchOff": "Launch will restore the last session paused",
     "openHomeOnLaunch": "Launch to home page by default",
     "gpuPreferenceChanged": "Render GPU changed; restart Folia to apply it",
+    "nativeSmtcChanged": "System media controls changed; restart Folia to apply it",
+    "nativeSmtcFailed": "The system media controls could not be registered, so there are none for this run. Turn off \"Folia registers the system media controls itself\" in Settings → Desktop and restart Folia to get them back",
     "backgroundThrottlingOn": "Background throttling on",
     "backgroundThrottlingOff": "Background throttling off",
     "uiZoomChanged": "Interface zoom: {{percent}}%",
@@ -2532,28 +2535,138 @@ export default {
         "title": "Search NetEase songs",
         "description": "Search NetEase Cloud Music"
       },
-      "settings-all-settings": { "title": "All settings", "description": "Save every portable setting as one file, or take one" },
-      "settings-local-library": { "title": "Local library settings", "description": "Open the local library settings: online fill, local lyrics priority, folder watch and ignore rules" },
-      "settings-local-library-ignore": { "title": "Local folder ignore rules", "description": "View and edit the .foliaignore files of imported folders, and take ignored subfolders back in" },
-      "local-library-auto-match-lyrics-toggle": { "title": "Fill local song lyrics online", "description": "Turn on or off looking for lyrics online when a local song has none" },
-      "local-library-auto-match-title-toggle": { "title": "Fill local song titles online", "description": "Turn on or off filling in a title the file lacks from an online match" },
-      "local-library-auto-match-artists-toggle": { "title": "Fill local song artists online", "description": "Turn on or off filling in artists the file lacks from an online match" },
-      "local-library-auto-match-album-toggle": { "title": "Fill local song albums online", "description": "Turn on or off filling in an album the file lacks from an online match" },
-      "local-library-auto-match-cover-toggle": { "title": "Fill local song covers online", "description": "Turn on or off using an online cover for local songs with no cover of their own" },
-      "local-library-fill-missing": { "title": "Match all missing local metadata", "description": "Queue every local song that lacks a title, artist, album or cover whose switch is on" },
-      "local-library-restore-all": { "title": "Restore all local songs to file metadata", "description": "Open the confirmation to put back what automatic matching changed in titles, artists, albums and covers" },
-      "settings-visualizer-background": { "title": "Background settings", "description": "Open the background page: the background type and its effect settings" },
-      "lyric-fallback-toggle": { "title": "Anonymous lyric fallback", "description": "Turn on or off fetching lyrics, song details and choruses anonymously when a platform is not installed or not ready" },
-      "playback-edit-local-song-info": { "title": "Match metadata for current song", "description": "Open the metadata match window of the current local song to change its title, artists, album or cover" },
-      "playback-restore-file-metadata": { "title": "Restore current song to file metadata", "description": "Put back the title, artists, album and cover from the file where automatic matching changed them; manual edits stay" },
-      "playback-match-lyrics": { "title": "Match lyrics for current song", "description": "Open the lyric match window of the current song to search each lyric source and save the one you pick" },
-      "visualizer-tune": { "title": "Visualizer: Tune", "description": "Switch to Tune: pixel lyrics drifting over ASCII scenes, with a little character listening along" },
-      "background-nomand-dithering": { "title": "Nomand: Dithering", "description": "Draw the Nomand picture as an ordered dither in theme colors" },
-      "background-nomand-fluted-glass": { "title": "Nomand: Fluted Glass", "description": "Show the Nomand picture through ribbed glass" },
-      "background-nomand-paper-texture": { "title": "Nomand: Paper Texture", "description": "Print the Nomand picture on textured paper" },
-      "background-nomand-halftone-dots": { "title": "Nomand: Halftone Dots", "description": "Print the Nomand picture as halftone dots" },
-      "background-nomand-lens-distortion": { "title": "Nomand: Lens Distortion", "description": "Bend the Nomand picture through a lens with color dispersion" },
-      "background-nomand-ascii": { "title": "Nomand: ASCII", "description": "Draw the Nomand picture as swaying ASCII glyphs" }
+      "settings-all-settings": {
+        "title": "All settings",
+        "description": "Save every portable setting as one file, or take one"
+      },
+      "settings-local-library": {
+        "title": "Local library settings",
+        "description": "Open the local library settings: online fill, local lyrics priority, folder watch and ignore rules"
+      },
+      "settings-local-library-ignore": {
+        "title": "Local folder ignore rules",
+        "description": "View and edit the .foliaignore files of imported folders, and take ignored subfolders back in"
+      },
+      "local-library-auto-match-lyrics-toggle": {
+        "title": "Fill local song lyrics online",
+        "description": "Turn on or off looking for lyrics online when a local song has none"
+      },
+      "local-library-auto-match-title-toggle": {
+        "title": "Fill local song titles online",
+        "description": "Turn on or off filling in a title the file lacks from an online match"
+      },
+      "local-library-auto-match-artists-toggle": {
+        "title": "Fill local song artists online",
+        "description": "Turn on or off filling in artists the file lacks from an online match"
+      },
+      "local-library-auto-match-album-toggle": {
+        "title": "Fill local song albums online",
+        "description": "Turn on or off filling in an album the file lacks from an online match"
+      },
+      "local-library-auto-match-cover-toggle": {
+        "title": "Fill local song covers online",
+        "description": "Turn on or off using an online cover for local songs with no cover of their own"
+      },
+      "local-library-fill-missing": {
+        "title": "Match all missing local metadata",
+        "description": "Queue every local song that lacks a title, artist, album or cover whose switch is on"
+      },
+      "local-library-restore-all": {
+        "title": "Restore all local songs to file metadata",
+        "description": "Open the confirmation to put back what automatic matching changed in titles, artists, albums and covers"
+      },
+      "settings-visualizer-background": {
+        "title": "Background settings",
+        "description": "Open the background page: the background type and its effect settings"
+      },
+      "lyric-fallback-toggle": {
+        "title": "Anonymous lyric fallback",
+        "description": "Turn on or off fetching lyrics, song details and choruses anonymously when a platform is not installed or not ready"
+      },
+      "playback-edit-local-song-info": {
+        "title": "Match metadata for current song",
+        "description": "Open the metadata match window of the current local song to change its title, artists, album or cover"
+      },
+      "playback-restore-file-metadata": {
+        "title": "Restore current song to file metadata",
+        "description": "Put back the title, artists, album and cover from the file where automatic matching changed them; manual edits stay"
+      },
+      "playback-match-lyrics": {
+        "title": "Match lyrics for current song",
+        "description": "Open the lyric match window of the current song to search each lyric source and save the one you pick"
+      },
+      "visualizer-tune": {
+        "title": "Visualizer: Tune",
+        "description": "Switch to Tune: pixel lyrics drifting over ASCII scenes, with a little character listening along"
+      },
+      "background-nomand-dithering": {
+        "title": "Nomand: Dithering",
+        "description": "Draw the Nomand picture as an ordered dither in theme colors"
+      },
+      "background-nomand-fluted-glass": {
+        "title": "Nomand: Fluted Glass",
+        "description": "Show the Nomand picture through ribbed glass"
+      },
+      "background-nomand-paper-texture": {
+        "title": "Nomand: Paper Texture",
+        "description": "Print the Nomand picture on textured paper"
+      },
+      "background-nomand-halftone-dots": {
+        "title": "Nomand: Halftone Dots",
+        "description": "Print the Nomand picture as halftone dots"
+      },
+      "background-nomand-lens-distortion": {
+        "title": "Nomand: Lens Distortion",
+        "description": "Bend the Nomand picture through a lens with color dispersion"
+      },
+      "background-nomand-ascii": {
+        "title": "Nomand: ASCII",
+        "description": "Draw the Nomand picture as swaying ASCII glyphs"
+      },
+      "clear-handwriting-stroke-cache": {
+        "title": "Clear handwriting stroke cache",
+        "description": "Delete the stored stroke-order results for fonts; they are recomputed in the background when needed"
+      },
+      "settings-native-smtc": {
+        "title": "System media controls settings",
+        "description": "Jump to Folia's own system media controls and their cover size"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "Folia's own system media controls",
+        "description": "Toggle Folia registering the Windows system media controls instead of Chromium; applies after a restart"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "System media controls cover: Original",
+        "description": "Hand the original cover to the system media controls"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "System media controls cover: 1024 px",
+        "description": "Hand a cover of at most 1024 pixels to the system media controls"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "System media controls cover: 512 px",
+        "description": "Hand a cover of at most 512 pixels to the system media controls"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "System media controls cover: 300 px",
+        "description": "Hand a cover of at most 300 pixels to the system media controls"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "Wide home info strip",
+        "description": "On wide screens, open the home info strip as a spine and contents page, or keep the narrow strip"
+      },
+      "visualizer-miro": {
+        "title": "Miro",
+        "description": "Switch to Miro for handwritten lyrics over flowing lines"
+      },
+      "visualizer-nebbia-direct-write": {
+        "title": "Nebbia · Direct handwriting",
+        "description": "Write crisp lyrics over frosted glass without wipe marks or droplets. Turn off to restore the glass and transitions."
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "Clicked song plays filtered results only",
+        "description": "Toggle whether clicking a song in a filtered playlist queues only the filtered songs instead of the whole playlist"
+      }
     }
   },
   "ui": {
@@ -2768,7 +2881,8 @@ export default {
     "enterThemeName": "Enter theme name...",
     "viewLyricsTimeline": "View Lyrics Timeline",
     "trashDislike": "Trash / Dislike",
-    "cloudDrive": "Cloud Drive"
+    "cloudDrive": "Cloud Drive",
+    "visualizerMiro": "Miro"
   },
   "panel": {
     "cover": "Cover",
@@ -2998,6 +3112,7 @@ export default {
         "visualizer_beatEffects": "Switch and tune beat effects",
         "visualizer_background": "Switch the player background",
         "visualizer_animationIntensity": "Change the animation intensity",
+        "visualizer_scene": "Switch the player scene",
         "theme_write": "Lay its own theme over the song's",
         "render_export": "Export videos",
         "net_fetch": "Use the network",
@@ -3005,7 +3120,8 @@ export default {
         "stageLayers": "Draw layers over the player",
         "platform_netease_read": "Read data with your NetEase account",
         "platform_netease_write": "Change things with your NetEase account"
-      }
+      },
+      "tabPreview": "Preview"
     },
     "trustRevoked": "This mod's files changed since you last confirmed it, so it was disabled automatically. Check the source, then enable it again.",
     "devSourceHint": "Development source mod: once confirmed, editing its files keeps the approval (development builds only).",
@@ -3202,7 +3318,8 @@ export default {
     "enable": "Enable",
     "disable": "Disable",
     "remove": "Remove",
-    "experimental": "Experimental"
+    "experimental": "Experimental",
+    "visualizerSceneHint": "Switches the scene of the player (each scene's own quality, settings and seat map excepted)."
   },
   "account": {
     "syncData": "Sync Data",
@@ -3462,7 +3579,9 @@ export default {
     "signIn": "Sign in",
     "openSetup": "Playback setup",
     "contentRestricted": "{{provider}} content restricted",
-    "noteContentRestricted": "The rights holder restricts this song here; try another song or another platform"
+    "noteContentRestricted": "The rights holder restricts this song here; try another song or another platform",
+    "retryLaterIn": "{{provider}}: try again in {{seconds}}s",
+    "signInRequired": "{{provider}}: sign in to play"
   },
   "home": {
     "foliaEmpty": "No playlists yet. Create one, or add songs from any source with “Add to playlist”.",
@@ -3969,7 +4088,7 @@ export default {
     "track": "Track Mode",
     "album": "Album Mode",
     "auto": "Smart Balance",
-    "subtitle": "ReplayGain",
+    "subtitle": "ReplayGain"
   },
   "settings": {
     "lyricMatchPriority": "Lyric match priority",
@@ -4706,10 +4825,10 @@ export default {
     "openPlayerOnLaunch": "Open playback view on launch",
     "openPlayerOnLaunchDesc": "Opens the playback view when the app starts. Follows \"View opened by Play\": with Lattice selected, launch opens the queue collage.",
     "wallpaperMode": "Wallpaper mode",
-    "wallpaperModeDesc": "Sinks the window under the desktop as a lyrics wallpaper. No keyboard input",
+    "wallpaperModeDesc": "Sinks the window under the desktop as a lyrics wallpaper. Control keys are unavailable; a text field opens a small typing window that takes the keyboard and IME",
     "wallpaperModeMacPermissionHint": "Mac wallpaper mode needs Input Monitoring: enable Folia in System Settings → Privacy & Security → Input Monitoring, then restart the app.",
     "wallpaperEnterConfirmTitle": "Enter wallpaper mode?",
-    "wallpaperEnterConfirmDesc": "The window will sink to the bottom of the desktop and stay there as a lyrics wallpaper. It can no longer be closed, minimized or moved, and the keyboard cannot reach the app.\n\nTo leave, open the Folia menu in the system tray (the menu bar on macOS) and click \"Wallpaper Mode\" again.",
+    "wallpaperEnterConfirmDesc": "The window will sink to the bottom of the desktop and stay there as a lyrics wallpaper. It can no longer be closed, minimized or moved, and control keys cannot reach the app; a text field opens a small typing window where the keyboard and IME do work.\n\nTo leave, open the Folia menu in the system tray (the menu bar on macOS) and click \"Wallpaper Mode\" again.",
     "wallpaperEnterConfirmAction": "Enter wallpaper mode",
     "wallpaperDisplay": "Wallpaper display",
     "wallpaperDisplayDesc": "The display wallpaper mode uses",
@@ -5977,7 +6096,45 @@ export default {
     "nativeStageDescSub": "Turn it off to return to the existing WebView stage; controls, settings and mods stay unchanged.",
     "phoneFitDesc": "Forces the compact phone layout so tabs, settings, and audio effects stay inside the screen on landscape or high-resolution phones. Off by default and does not alter the upstream desktop layout.",
     "autoHideCommandPaletteButton": "Auto-hide command palette button",
-    "autoHideCommandPaletteButtonDesc": "The bottom command palette button hides when idle and comes back on touch."
+    "autoHideCommandPaletteButtonDesc": "The bottom command palette button hides when idle and comes back on touch.",
+    "bravaisHomeWideSeam": "Wide home info strip",
+    "bravaisHomeWideSeamDesc": "When the window is wide enough (1100px or more), the home info strip opens into two columns, a spine and a contents page, with tabs, sections and shortcuts one per row. When off, the home page keeps the narrow strip at every width. A horizontal info strip is always a row and is not affected.",
+    "handwriting": "Handwriting Strokes",
+    "handwritingHint": "Writes the CJK characters being sung in stroke order using the stroke-order model",
+    "fumeHandwriting": "Handwriting Strokes",
+    "fumeHandwritingHint": "Writes the CJK characters being sung in stroke order using the stroke-order model",
+    "beatEffect_nebbiaSnowRide": "Snow Ride",
+    "beatEffect_nebbiaSnowRideDesc": "Nebbia's falling snow and bus follow the song HTDemucs separates. The snow follows the voice: the louder the singing, the more snow falls outside and the more sticks to the glass; the bus jolts on the kick drum instead of at random. Snowfall and jolts each have their own strength; at 0 there is no snow, or no jolts. Until the track is analysed, the snow follows the vocal range of the mix and the bus jolts at random. Only applies while the view outside is the snowy street.",
+    "beatEffectPart_nebbiaSnow": "Snowfall strength",
+    "nebbiaDirectWrite": "Direct handwriting",
+    "nebbiaDirectWriteHint": "Write crisp lyrics over frosted glass without wipe marks or droplets. Turn off to restore the glass and transitions.",
+    "nebbiaDirectFade": "Fade out",
+    "nebbiaBehind_snowNight": "Snowy street",
+    "nebbiaSnowGroundMelt": "Ground snow melt speed",
+    "nebbiaSnowGroundLight": "Snow ground brightness",
+    "miroTransparent": "Transparent background",
+    "miroTransparentHint": "Hide the paper and waves to show the selected background, or the desktop when the player is transparent.",
+    "miroKeywordColors": "Keyword colours",
+    "miroThemeColorMix": "Theme colour share",
+    "miroThemeColorMixHint": "0% keeps Miro’s original colours. At 100%, the paper, waves, lyrics and subtitles follow the theme.",
+    "systemMediaControls": "System media controls",
+    "nativeSmtc": "Folia registers the system media controls itself",
+    "nativeSmtcDesc": "Replaces Chromium's own system media controls (SMTC): programs that read what is playing, such as Wallpaper Engine, get a sharper cover. Both the Web and the HiFi engine use it, and media keys and the system flyout work with an exclusive HiFi output too. Applies after a restart",
+    "nativeSmtcNote": "Chromium's own controls shrink the cover to 150 pixels at most; a larger cover needs this switch. While it is on, Chromium's controls are off, so the system shows one Folia session",
+    "nativeSmtcRegistered": "Registered",
+    "nativeSmtcFailed": "Registration failed",
+    "nativeSmtcRestartNotice": "Takes effect after Folia restarts",
+    "nativeSmtcUnavailable": "Not available on this PC",
+    "nativeSmtcUnavailableNotice": "Windows' system media controls component is not available on this PC; Chromium provides the controls for this run as before",
+    "nativeSmtcFailedNotice": "No system media controls for this run: turn this switch off and restart Folia to get them back",
+    "nativeSmtcCoverSize": "Cover size",
+    "nativeSmtcCoverSizeDesc": "Longest side of the cover handed to the system media controls; Original is not resized and is the largest",
+    "nativeSmtcCoverSizeOriginal": "Original",
+    "trackClickFilteredQueue": "Clicked song plays filtered results only",
+    "trackClickFilteredQueueDesc": "With a playlist, album, folder or other song list filtered, clicking a song queues only the songs the filter shows. Off, the whole list is queued, starting from the song you clicked, and the filter only narrows what you see. Play all, shuffle and add to queue are unaffected: with a filter on they always use the filtered songs.",
+    "settingsHeadingAiThemeDecorations": "Lyric decorations",
+    "aiThemeDecorations": "Keyword colors and lyric icons",
+    "aiThemeDecorationsDesc": "Turn keyword coloring and theme icons on or off. The saved theme keeps its colors and icons when this is off."
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6166,6 +6323,37 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Private QQ Music Playlists",
         "description": "When signed in, your own private playlists now load their songs, with real paging. Self-hosted backends must run qq-music-api 3.1.2 or later; older backends fall back automatically, and a playlist that cannot be read now says it is not public instead of silently showing as empty."
+      }
+    },
+    "v0_8_5": {
+      "intro": "Welcome to 0.8.5, the Neve Update. Watch lyrics appear stroke by stroke on a snowy night, then fine-tune each word in the built-in FIA editor.",
+      "fiaEditor": {
+        "title": "FIA lyrics editor",
+        "description": "Drag words on the timeline to adjust their timing, loop a line and edit the lyrics or translation. Apply your changes to the current song or open an external .fia file and save an edited copy."
+      },
+      "miro": {
+        "title": "Miro · Handwritten lyrics",
+        "description": "Fine lines drift across warm paper by day and a blue background by night. Lyrics appear stroke by stroke in time with the vocals, with optional translation and romanization."
+      },
+      "handwriting": {
+        "title": "Handwritten lyrics",
+        "description": "Turn on Handwriting Strokes in Luminous, Partita, Fume or Mindscape to see Chinese characters and kana drawn in time with the vocals. Nebbia can follow your chosen font, too. Generating new strokes requires WebGPU."
+      },
+      "snowRide": {
+        "title": "Nebbia · Direct handwriting and snow",
+        "description": "Use the pen on the right to turn on Direct handwriting and skip the fogged glass and droplets. Turn it off to restore your settings. With Snow Ride on Snowy street, once the song is analysed, vocals control the snowfall and the bus bounces to the kick drum."
+      },
+      "localCovers": {
+        "title": "Cover art for local music",
+        "description": "Tracks without artwork can borrow their album cover. When matching a folder, you can replace local covers with online artwork. Folia checks existing album names by default, and you can restore the originals."
+      },
+      "remotePlayback": {
+        "title": "Spotify Connect",
+        "description": "Turn on Connect in standard Spotify playback mode to see and control playback in Folia from your phone or another device. It’s off by default and unavailable in Soloist mode."
+      },
+      "windowsMedia": {
+        "title": "Windows media controls",
+        "description": "Let Folia register its own media controls in Settings → Desktop, then restart. Choose the artwork size Windows shows and use media keys even with exclusive HiFi output."
       }
     },
     "v0_8_4": {
@@ -7683,7 +7871,9 @@ export default {
     "clickAgain": "Click once more to pick the folder of \"{{folder}}\"."
   },
   "externalSources": {
-    "sourceNames": { "netease": "NetEase Cloud Music" },
+    "sourceNames": {
+      "netease": "NetEase Cloud Music"
+    },
     "title": "Folia no longer includes {{name}}",
     "description": "From this version Folia no longer comes with {{name}}. What next:",
     "onboardingDescription": "{{name}}, ticked on the start page, was not installed. What next:",
@@ -7735,6 +7925,9 @@ export default {
       "nothingToFill": "Nothing to fill: the file has it all",
       "nothingNew": "Found, but nothing to fill in",
       "notFound": "Not found",
+      "near": "Another artist, not taken",
+      "nearHint": "Songs found with the same title, length and album but another artist than the file names were not taken ({{count}}). If they look right, take them together: only what the file tags lack is filled in. Untick any you do not want first.",
+      "applyNear": "Take near matches ({{count}})",
       "failed": "Failed",
       "coverFailed": "cover download failed",
       "skipped": "Skipped, nothing filled this time",
@@ -7742,7 +7935,11 @@ export default {
       "notReady": "The file tags are not read yet; try again later",
       "switchesOff": "The online fill switches for title, artists, album and cover are all off, so nothing is matched.",
       "noSource": "No source can match local songs right now, so nothing is matched.",
-      "openSettings": "Open local library settings"
+      "openSettings": "Open local library settings",
+      "replaceCover": "Replace the files' own covers with online ones",
+      "replaceCoverHint": "If a local album is named, only matching albums are used by default. Use local info to restore the cover.",
+      "allowDifferentAlbum": "Allow different or missing album names for this run (may use another edition’s cover)",
+      "replaceCoverSwitchOff": "The online cover switch is off, so nothing can be replaced"
     }
   },
   "librarySuiteOnboarding": {
@@ -9079,7 +9276,7 @@ export default {
       },
       "desktop": {
         "windowNormal": "The biggest difference between the desktop build and the browser is these three, and none of them live inside the app: one changes where the window sits on the desktop, one lives in the system tray, and one is a second window. Start from this ordinary main window.",
-        "wallpaper": "Wallpaper mode sinks it to the very bottom of the desktop: border and title bar gone, lyrics laid straight onto the desktop, with icons and other windows stacking over them as usual. The cost is the line in settings — the keyboard no longer reaches it in this mode.",
+        "wallpaper": "Wallpaper mode sinks it to the very bottom of the desktop: border and title bar gone, lyrics laid straight onto the desktop, with icons and other windows stacking over them as usual. The cost is the line in settings — control keys no longer reach it in this mode; a text field opens a small typing window that the keyboard and IME work in.",
         "wallpaperExit": "Which means you cannot leave wallpaper mode by clicking the window. Use “Wallpaper Mode” in the tray menu, or search the same command in the command window.",
         "trayIcon": "This one in the corner of the taskbar is Folia’s tray icon. Settings · Desktop can make minimising go straight to the tray — the main window leaves the taskbar, but playback does not stop and the system media keys keep working.",
         "trayMenu": "Clicking the tray icon opens this column: everything you can do without opening the main window — show/hide window, open the remote window, transparent background, click-through, always on top, hide the taskbar icon, desktop lyrics, wallpaper mode, reset window, quit. In wallpaper mode it is the only way out.",
@@ -9361,5 +9558,48 @@ export default {
       "startFailed": "Soloist did not start.",
       "failed": "That did not work; the runtime log says why."
     }
+  },
+  "fia": {
+    "external": "Edit an external FIA file",
+    "fileHint": "Drop or choose a .fia file and save a copy without changing the current song.",
+    "pick": "Choose .fia file",
+    "temporary": "Apply for this playback only",
+    "edit": "Edit entire line",
+    "wordText": "Word text",
+    "addTranslation": "Add translation",
+    "loop": "Loop current line",
+    "zoom": "Timeline zoom",
+    "guide": "Drag timestamps to seek, ticks to pan, or edges to trim",
+    "follow": "Follow playback",
+    "head": "Playhead",
+    "timeline": "Timeline",
+    "from": "Start",
+    "to": "End",
+    "done": "Done",
+    "audio": "Load preview audio",
+    "title": "FIA lyric editor",
+    "hint": "Preview, retime words and edit lyrics on a timeline",
+    "failed": "Could not open lyric editor",
+    "drag": "Drag edges to trim, drag the middle to move, click the ruler to listen",
+    "out": "Zoom out",
+    "in": "Zoom in",
+    "keep": "Keep editing",
+    "discard": "Discard changes",
+    "download": "Download .fia",
+    "apply": "Apply to song",
+    "applyFailed": "Could not apply lyrics. Your draft is still here. Retry or download the .fia file.",
+    "applyHint": "Applying replaces the song’s imported lyrics.",
+    "switched": "Song changed. You can still download this draft.",
+    "pause": "Pause",
+    "play": "Play",
+    "listen": "Preview from just before selection",
+    "locate": "Locate current line",
+    "undo": "Undo",
+    "redo": "Redo",
+    "line": "Whole line",
+    "start": "Start (ms)",
+    "end": "End (ms)",
+    "text": "Lyrics (editing re-estimates word times for this line)",
+    "translation": "Translation"
   }
 } as const;

@@ -508,6 +508,7 @@ export default {
     "enterLattice": "进入 Lattice",
     "playAll": "播放全部",
     "enqueueAll": "加入队列",
+    "enqueueFiltered": "加入{{count}}首",
     "seamBack": "返回",
     "seamCollapseStrip": "收起信息条",
     "seamFoldStrip": "折叠信息条",
@@ -810,6 +811,8 @@ export default {
     "autoPlayOnLaunchOff": "启动后将恢复上次的歌曲并保持暂停",
     "openHomeOnLaunch": "启动后将默认进入首页",
     "gpuPreferenceChanged": "渲染显卡已更改，重启 Folia 后生效",
+    "nativeSmtcChanged": "系统媒体控制已更改，重启 Folia 后生效",
+    "nativeSmtcFailed": "系统媒体控制没能登记，这次运行系统里没有媒体控制。到「设置 → 桌面」关掉「由 Folia 自己登记系统媒体控制」并重启 Folia 即可恢复",
     "backgroundThrottlingOn": "已开启后台节流",
     "backgroundThrottlingOff": "已关闭后台节流",
     "uiZoomChanged": "界面缩放：{{percent}}%",
@@ -2532,28 +2535,138 @@ export default {
         "title": "搜索网易云",
         "description": "搜索网易云音乐"
       },
-      "settings-all-settings": { "title": "全部设置", "description": "把全部可移植设置保存为一个文件，或导入一个" },
-      "settings-local-library": { "title": "本地曲库设置", "description": "打开本地曲库设置：在线补全、本地歌词优先级、文件夹监视和忽略规则" },
-      "settings-local-library-ignore": { "title": "本地文件夹忽略规则", "description": "查看和编辑已导入文件夹的 .foliaignore，把应用里忽略的子文件夹放回来" },
-      "local-library-auto-match-lyrics-toggle": { "title": "在线补全本地歌词", "description": "开启或关闭：本地歌没有歌词时在线找" },
-      "local-library-auto-match-title-toggle": { "title": "在线补全本地歌名", "description": "开启或关闭：用在线匹配补上文件里缺的歌名" },
-      "local-library-auto-match-artists-toggle": { "title": "在线补全本地歌手", "description": "开启或关闭：用在线匹配补上文件里缺的歌手" },
-      "local-library-auto-match-album-toggle": { "title": "在线补全本地专辑", "description": "开启或关闭：用在线匹配补上文件里缺的专辑" },
-      "local-library-auto-match-cover-toggle": { "title": "在线补全本地封面", "description": "开启或关闭：没有自带封面的本地歌用在线封面" },
-      "local-library-fill-missing": { "title": "为缺失项匹配全部", "description": "把缺歌名、歌手、专辑或封面（开关开着的）的本地歌都排进后台补全" },
-      "local-library-restore-all": { "title": "全部还原为文件元数据", "description": "打开确认：把自动匹配改写的歌名、歌手、专辑和封面改回文件里的" },
-      "settings-visualizer-background": { "title": "背景设置", "description": "打开背景设置页：背景类型和各背景的效果参数" },
-      "lyric-fallback-toggle": { "title": "匿名歌词与信息保底", "description": "开启或关闭：没有装某个平台或平台没就绪时，匿名取歌词、歌曲信息和副歌" },
-      "playback-edit-local-song-info": { "title": "为当前歌曲匹配元数据", "description": "打开当前本地歌曲的元数据匹配窗口，修改标题、歌手、专辑或封面" },
-      "playback-restore-file-metadata": { "title": "还原当前歌曲的元数据到文件", "description": "把被自动匹配改掉的标题、歌手、专辑和封面换回文件里的；手动改过的不动" },
-      "playback-match-lyrics": { "title": "为当前歌曲匹配歌词", "description": "打开当前歌曲的歌词匹配窗口，在各个歌词源里搜索并保存选中的一份" },
-      "visualizer-tune": { "title": "切换到可视化：调谐", "description": "切换到调谐：字符画场景里漂过的像素歌词，有个小角色陪你听" },
-      "background-nomand-dithering": { "title": "背景切换到漫游：像素画", "description": "把漫游的图片画成主题色的像素抖动" },
-      "background-nomand-fluted-glass": { "title": "背景切换到漫游：纹理玻璃", "description": "隔着一层纹理玻璃看漫游的图片" },
-      "background-nomand-paper-texture": { "title": "背景切换到漫游：纸张纹理", "description": "把漫游的图片印在有纹理的纸上" },
-      "background-nomand-halftone-dots": { "title": "背景切换到漫游：半调网点", "description": "把漫游的图片印成半调网点" },
-      "background-nomand-lens-distortion": { "title": "背景切换到漫游：镜头畸变", "description": "让漫游的图片透过镜头弯曲，带色散" },
-      "background-nomand-ascii": { "title": "背景切换到漫游：字符画", "description": "把漫游的图片画成会轻轻摆动的字符" }
+      "settings-all-settings": {
+        "title": "全部设置",
+        "description": "把全部可移植设置保存为一个文件，或导入一个"
+      },
+      "settings-local-library": {
+        "title": "本地曲库设置",
+        "description": "打开本地曲库设置：在线补全、本地歌词优先级、文件夹监视和忽略规则"
+      },
+      "settings-local-library-ignore": {
+        "title": "本地文件夹忽略规则",
+        "description": "查看和编辑已导入文件夹的 .foliaignore，把应用里忽略的子文件夹放回来"
+      },
+      "local-library-auto-match-lyrics-toggle": {
+        "title": "在线补全本地歌词",
+        "description": "开启或关闭：本地歌没有歌词时在线找"
+      },
+      "local-library-auto-match-title-toggle": {
+        "title": "在线补全本地歌名",
+        "description": "开启或关闭：用在线匹配补上文件里缺的歌名"
+      },
+      "local-library-auto-match-artists-toggle": {
+        "title": "在线补全本地歌手",
+        "description": "开启或关闭：用在线匹配补上文件里缺的歌手"
+      },
+      "local-library-auto-match-album-toggle": {
+        "title": "在线补全本地专辑",
+        "description": "开启或关闭：用在线匹配补上文件里缺的专辑"
+      },
+      "local-library-auto-match-cover-toggle": {
+        "title": "在线补全本地封面",
+        "description": "开启或关闭：没有自带封面的本地歌用在线封面"
+      },
+      "local-library-fill-missing": {
+        "title": "为缺失项匹配全部",
+        "description": "把缺歌名、歌手、专辑或封面（开关开着的）的本地歌都排进后台补全"
+      },
+      "local-library-restore-all": {
+        "title": "全部还原为文件元数据",
+        "description": "打开确认：把自动匹配改写的歌名、歌手、专辑和封面改回文件里的"
+      },
+      "settings-visualizer-background": {
+        "title": "背景设置",
+        "description": "打开背景设置页：背景类型和各背景的效果参数"
+      },
+      "lyric-fallback-toggle": {
+        "title": "匿名歌词与信息保底",
+        "description": "开启或关闭：没有装某个平台或平台没就绪时，匿名取歌词、歌曲信息和副歌"
+      },
+      "playback-edit-local-song-info": {
+        "title": "为当前歌曲匹配元数据",
+        "description": "打开当前本地歌曲的元数据匹配窗口，修改标题、歌手、专辑或封面"
+      },
+      "playback-restore-file-metadata": {
+        "title": "还原当前歌曲的元数据到文件",
+        "description": "把被自动匹配改掉的标题、歌手、专辑和封面换回文件里的；手动改过的不动"
+      },
+      "playback-match-lyrics": {
+        "title": "为当前歌曲匹配歌词",
+        "description": "打开当前歌曲的歌词匹配窗口，在各个歌词源里搜索并保存选中的一份"
+      },
+      "visualizer-tune": {
+        "title": "切换到可视化：调谐",
+        "description": "切换到调谐：字符画场景里漂过的像素歌词，有个小角色陪你听"
+      },
+      "background-nomand-dithering": {
+        "title": "背景切换到漫游：像素画",
+        "description": "把漫游的图片画成主题色的像素抖动"
+      },
+      "background-nomand-fluted-glass": {
+        "title": "背景切换到漫游：纹理玻璃",
+        "description": "隔着一层纹理玻璃看漫游的图片"
+      },
+      "background-nomand-paper-texture": {
+        "title": "背景切换到漫游：纸张纹理",
+        "description": "把漫游的图片印在有纹理的纸上"
+      },
+      "background-nomand-halftone-dots": {
+        "title": "背景切换到漫游：半调网点",
+        "description": "把漫游的图片印成半调网点"
+      },
+      "background-nomand-lens-distortion": {
+        "title": "背景切换到漫游：镜头畸变",
+        "description": "让漫游的图片透过镜头弯曲，带色散"
+      },
+      "background-nomand-ascii": {
+        "title": "背景切换到漫游：字符画",
+        "description": "把漫游的图片画成会轻轻摆动的字符"
+      },
+      "clear-handwriting-stroke-cache": {
+        "title": "清除手写笔画缓存",
+        "description": "删除已存的字体笔顺结果；需要时会在后台重新计算"
+      },
+      "settings-native-smtc": {
+        "title": "系统媒体控制设置",
+        "description": "跳到由 Folia 自己登记系统媒体控制和封面尺寸的设置"
+      },
+      "desktop-toggle-native-smtc": {
+        "title": "由 Folia 自己登记系统媒体控制",
+        "description": "开关由 Folia 替代 Chromium 登记 Windows 系统媒体控制，重启后生效"
+      },
+      "native-smtc-cover-size-original": {
+        "title": "系统媒体控制封面：原图",
+        "description": "把原图交给系统媒体控制"
+      },
+      "native-smtc-cover-size-1024": {
+        "title": "系统媒体控制封面：1024 像素",
+        "description": "交给系统媒体控制的封面最长 1024 像素"
+      },
+      "native-smtc-cover-size-512": {
+        "title": "系统媒体控制封面：512 像素",
+        "description": "交给系统媒体控制的封面最长 512 像素"
+      },
+      "native-smtc-cover-size-300": {
+        "title": "系统媒体控制封面：300 像素",
+        "description": "交给系统媒体控制的封面最长 300 像素"
+      },
+      "library-wall-home-wide-seam-toggle": {
+        "title": "首页宽信息条",
+        "description": "宽屏下把首页信息条展开成书背 + 目录页双栏，或保留窄缝"
+      },
+      "visualizer-miro": {
+        "title": "米偌",
+        "description": "切换到米偌，在流动的细线上方逐笔写出歌词"
+      },
+      "visualizer-nebbia-direct-write": {
+        "title": "雾笺 · 直接手写",
+        "description": "在柔焦玻璃上逐笔写出歌词，保留背景模糊，不显示擦痕和水滴。关闭后恢复原来的玻璃和出入场效果。"
+      },
+      "settings-toggle-track-click-filtered-queue": {
+        "title": "点歌只播放筛选结果",
+        "description": "打开或关闭：筛选歌单后点一首歌，队列只放筛出的歌，而不是整张歌单"
+      }
     }
   },
   "ui": {
@@ -2768,7 +2881,8 @@ export default {
     "enterThemeName": "输入主题名称...",
     "viewLyricsTimeline": "查看歌词时间轴",
     "trashDislike": "删除 / 不喜欢",
-    "cloudDrive": "音乐云盘"
+    "cloudDrive": "音乐云盘",
+    "visualizerMiro": "米偌"
   },
   "panel": {
     "cover": "封面",
@@ -2998,6 +3112,7 @@ export default {
         "visualizer_beatEffects": "开关、调整动感效果",
         "visualizer_background": "切换播放页背景",
         "visualizer_animationIntensity": "调整动画强度",
+        "visualizer_scene": "切换播放页场景",
         "theme_write": "盖上自己的主题",
         "render_export": "导出视频",
         "net_fetch": "访问网络",
@@ -3005,7 +3120,8 @@ export default {
         "stageLayers": "在播放页上叠加图层",
         "platform_netease_read": "用你的网易云账号读取数据",
         "platform_netease_write": "用你的网易云账号改动内容"
-      }
+      },
+      "tabPreview": "预览图"
     },
     "trustRevoked": "该模组的文件在你上次确认之后发生了变化，已自动禁用。请确认来源无误后重新启用。",
     "devSourceHint": "开发目录中的模组：确认后修改文件不会撤销授权（仅开发版）。",
@@ -3202,7 +3318,8 @@ export default {
     "enable": "启用",
     "disable": "禁用",
     "remove": "删除",
-    "experimental": "实验性"
+    "experimental": "实验性",
+    "visualizerSceneHint": "会切换播放页的场景（场景自己的画质、设置和座位图除外）。"
   },
   "account": {
     "syncData": "同步数据",
@@ -3462,7 +3579,9 @@ export default {
     "signIn": "登录",
     "openSetup": "播放设置",
     "contentRestricted": "{{provider}}内容受限",
-    "noteContentRestricted": "这首歌被版权方限制，只能换一首或换个平台播放"
+    "noteContentRestricted": "这首歌被版权方限制，只能换一首或换个平台播放",
+    "retryLaterIn": "{{provider}}要求 {{seconds}} 秒后再试",
+    "signInRequired": "{{provider}}登录后才能播放"
   },
   "home": {
     "foliaEmpty": "还没有歌单。新建一张，或者在任何来源的歌上用「加入歌单」。",
@@ -3969,7 +4088,7 @@ export default {
     "track": "单曲模式",
     "album": "专辑模式",
     "auto": "智能平衡",
-    "subtitle": "ReplayGain",
+    "subtitle": "ReplayGain"
   },
   "settings": {
     "lyricMatchPriority": "歌词匹配优先级",
@@ -4706,10 +4825,10 @@ export default {
     "openPlayerOnLaunch": "启动后直接进入播放界面",
     "openPlayerOnLaunchDesc": "应用启动时自动进入播放界面。跟随“播放后进入的视图”：选择 Lattice 时，启动后进入队列拼贴。",
     "wallpaperMode": "壁纸模式",
-    "wallpaperModeDesc": "窗口沉到桌面最底层，作为歌词壁纸。键盘不可用",
+    "wallpaperModeDesc": "窗口沉到桌面最底层，作为歌词壁纸。控制键不可用；点文本框会在输入浮窗里收键盘和输入法",
     "wallpaperModeMacPermissionHint": "Mac 壁纸模式需要“输入监控”权限：请在 系统设置 → 隐私与安全性 → 输入监控 中勾选 Folia 然后重启应用。",
     "wallpaperEnterConfirmTitle": "进入壁纸模式？",
-    "wallpaperEnterConfirmDesc": "窗口会沉到桌面最底层，作为歌词壁纸常驻显示。进入后窗口无法关闭、最小化或移动，键盘也无法操作应用。\n\n要退出，请打开系统托盘（macOS 为菜单栏）中的 Folia 菜单，再次点击“壁纸模式”。",
+    "wallpaperEnterConfirmDesc": "窗口会沉到桌面最底层，作为歌词壁纸常驻显示。进入后窗口无法关闭、最小化或移动，控制键也无法操作应用；点文本框时会弹出一个输入浮窗，键盘和输入法在那里可用。\n\n要退出，请打开系统托盘（macOS 为菜单栏）中的 Folia 菜单，再次点击“壁纸模式”。",
     "wallpaperEnterConfirmAction": "进入壁纸模式",
     "wallpaperDisplay": "壁纸显示器",
     "wallpaperDisplayDesc": "壁纸模式用哪一块显示器",
@@ -5977,7 +6096,45 @@ export default {
     "nativeStageDescSub": "关闭立即回退现有 WebView 舞台；播放控件、设置和模组全部保留。",
     "phoneFitDesc": "强制使用紧凑的手机布局，避免横屏或高分辨率手机上选项卡、设置和音频效果器超出屏幕。默认关闭，不影响上游原有桌面布局。",
     "autoHideCommandPaletteButton": "自动隐藏命令面板按钮",
-    "autoHideCommandPaletteButtonDesc": "底部命令面板按钮在无操作时自动收起，触摸屏幕后重新出现。"
+    "autoHideCommandPaletteButtonDesc": "底部命令面板按钮在无操作时自动收起，触摸屏幕后重新出现。",
+    "bravaisHomeWideSeam": "首页宽信息条",
+    "bravaisHomeWideSeamDesc": "窗口够宽时（1100px 以上），首页的信息条展开成书背 + 目录页的双栏，页签、分区与快捷入口都排成一行一项。关掉后任何宽度都用原来的窄缝。信息条横向时始终是横条，不受影响。",
+    "handwriting": "手写笔画",
+    "handwritingHint": "按笔顺写出正在唱的汉字和假名，用笔顺模型生成",
+    "fumeHandwriting": "手写笔画",
+    "fumeHandwritingHint": "按笔顺写出正在唱的汉字和假名，用笔顺模型生成",
+    "beatEffect_nebbiaSnowRide": "风雪行车",
+    "beatEffect_nebbiaSnowRideDesc": "雾笺的落雪和车跟着 HTDemucs 分离出的歌走：落雪跟人声，唱得越响，落在窗外的雪越多、贴在玻璃上的雪也越厚；车跟底鼓颠，不再随机颠簸。落雪和颠簸各有一条强度，拉到 0 就不下雪或不颠。歌还没分析完时，落雪跟着混音里人声那一段频率走，车照旧随机颠。窗外是雪夜街道时才起作用。",
+    "beatEffectPart_nebbiaSnow": "落雪强度",
+    "nebbiaDirectWrite": "直接手写",
+    "nebbiaDirectWriteHint": "在柔焦玻璃上逐笔写出歌词，保留背景模糊，不显示擦痕和水滴。关闭后恢复原来的玻璃和出入场效果。",
+    "nebbiaDirectFade": "淡出",
+    "nebbiaBehind_snowNight": "雪夜街道",
+    "nebbiaSnowGroundMelt": "地面积雪化得多快",
+    "nebbiaSnowGroundLight": "雪地的亮度",
+    "miroTransparent": "背景透明",
+    "miroTransparentHint": "隐藏米偌的纸面和波纹，显示所选背景。播放页透明时透出桌面。",
+    "miroKeywordColors": "关键字着色",
+    "miroThemeColorMix": "主题色占比",
+    "miroThemeColorMixHint": "0% 使用米偌原色，100% 让纸面、波纹、歌词和字幕跟随主题。",
+    "systemMediaControls": "系统媒体控制",
+    "nativeSmtc": "由 Folia 自己登记系统媒体控制",
+    "nativeSmtcDesc": "替代 Chromium 自带的系统媒体控制（SMTC）：Wallpaper Engine 这类读取系统正在播放的软件能拿到更清晰的封面，Web 和 HiFi 引擎都走它，HiFi 独占输出时也能用媒体键和系统浮窗控制播放。重启后生效",
+    "nativeSmtcNote": "Chromium 自带的那份会把封面缩到 150 像素以内，选择更大的封面需要打开这个开关。打开后 Chromium 的那份会关掉，系统里只有一个 Folia 会话",
+    "nativeSmtcRegistered": "已登记",
+    "nativeSmtcFailed": "登记失败",
+    "nativeSmtcRestartNotice": "重启 Folia 后生效",
+    "nativeSmtcUnavailable": "这台电脑用不了",
+    "nativeSmtcUnavailableNotice": "这台电脑上拿不到 Windows 的系统媒体控制组件，这次运行照旧由 Chromium 提供",
+    "nativeSmtcFailedNotice": "这次运行没有系统媒体控制：关掉这个开关并重启 Folia 即可恢复",
+    "nativeSmtcCoverSize": "封面尺寸",
+    "nativeSmtcCoverSizeDesc": "交给系统媒体控制的封面最长边；原图不缩放，体积最大",
+    "nativeSmtcCoverSizeOriginal": "原图",
+    "trackClickFilteredQueue": "点歌只播放筛选结果",
+    "trackClickFilteredQueueDesc": "在歌单、专辑、文件夹等列表里筛选后点一首歌，播放队列只放筛出来的歌。关着时放整个列表，从点的这首开始，筛选只缩小显示范围。「播放全部」「随机播放」「加入队列」不受影响，开着筛选时总是只处理筛出的歌。",
+    "settingsHeadingAiThemeDecorations": "歌词装饰",
+    "aiThemeDecorations": "关键词着色与歌词图标",
+    "aiThemeDecorationsDesc": "控制关键词着色和主题图标显示。关闭后歌词不再按关键词着色，也不显示主题图标；已保存主题的内容不受影响。"
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6166,6 +6323,37 @@ export default {
       "qqPrivatePlaylists": {
         "title": "QQ 音乐不公开歌单",
         "description": "登录后，自己创建的不公开歌单也能读取歌曲，并支持真正的分页加载。自建后端需要升级到 qq-music-api 3.1.2 或更新版本；旧后端会自动回退，读不到时会明确提示「不是公开歌单」，不再静默显示为空。"
+      }
+    },
+    "v0_8_5": {
+      "intro": "欢迎来到 0.8.5「Neve Update」。看歌词在雪夜的车窗上一笔一画写出，也可以打开内置 FIA 歌词编辑器，亲手调整每个字落下的时间。",
+      "fiaEditor": {
+        "title": "FIA 歌词编辑器",
+        "description": "在时间轴上拖动词块校时，单句循环试听，直接修改原文和译文。可以应用到当前歌曲，也可以打开外部 .fia 文件，编辑后另存副本。"
+      },
+      "miro": {
+        "title": "米偌 · 手写歌词",
+        "description": "白天是暖色纸面，夜晚换成蓝色。细线缓缓流动，歌词跟着歌声一笔一画写出，可同时显示译文和罗马音。"
+      },
+      "handwriting": {
+        "title": "歌词一笔一画写出来",
+        "description": "在流光、云阶、浮名和心象中开启「手写笔画」，汉字和假名会跟着歌声逐笔写出。雾笺也能按你选择的字体书写。生成新笔画需要 WebGPU。"
+      },
+      "snowRide": {
+        "title": "雾笺 · 直接手写与雪夜街道",
+        "description": "点右侧笔形按钮开启「直接手写」，跳过雾窗和水滴，关闭后恢复原设置。在「雪夜街道」开启「风雪行车」，歌曲分析完成后，雪量随人声变化，公交车随底鼓颠簸。"
+      },
+      "localCovers": {
+        "title": "批量整理本地封面",
+        "description": "缺少封面的歌曲可以显示同专辑的封面。批量匹配文件夹时可选择用在线封面替换本地封面，已有专辑名时默认核对专辑名，替换后也能还原。"
+      },
+      "remotePlayback": {
+        "title": "Spotify Connect",
+        "description": "在 Spotify 标准播放模式下开启 Connect，就能在手机等设备上查看和遥控 Folia 的播放。默认关闭，Soloist 模式暂不支持。"
+      },
+      "windowsMedia": {
+        "title": "Windows 系统媒体控制",
+        "description": "在「设置 → 桌面」开启「由 Folia 自己登记系统媒体控制」，重启后生效。可以选择系统显示的封面尺寸，HiFi 独占输出时也能使用媒体键。"
       }
     },
     "v0_8_4": {
@@ -7681,7 +7869,9 @@ export default {
     "clickAgain": "再点一次就能选「{{folder}}」的文件夹。"
   },
   "externalSources": {
-    "sourceNames": { "netease": "网易云音乐" },
+    "sourceNames": {
+      "netease": "网易云音乐"
+    },
     "title": "Folia 不再内置{{name}}",
     "description": "这一版起 Folia 不再自带{{name}}。接下来可以：",
     "onboardingDescription": "开箱引导里勾选的{{name}}没有装上。接下来可以：",
@@ -7733,6 +7923,9 @@ export default {
       "nothingToFill": "无需补：文件里都有",
       "nothingNew": "找到了，但没有可补的内容",
       "notFound": "未找到",
+      "near": "歌手不同，没有自动采用",
+      "nearHint": "{{count}} 首找到了标题、时长、专辑都对得上的歌，只是歌手和文件里写的不同，所以没有自动采用。看过没问题可以一起采用：只补文件标签里没有的信息。不想要的先取消勾选。",
+      "applyNear": "采用近似候选（{{count}}）",
       "failed": "匹配失败",
       "coverFailed": "封面下载失败",
       "skipped": "已跳过，这次没有补",
@@ -7740,7 +7933,11 @@ export default {
       "notReady": "文件标签还没读完，稍后再试",
       "switchesOff": "在线补全的歌名、歌手、专辑、封面开关都关着，所以不会匹配。",
       "noSource": "现在没有能匹配本地歌的音源，所以不会匹配。",
-      "openSettings": "打开本地曲库设置"
+      "openSettings": "打开本地曲库设置",
+      "replaceCover": "用在线封面替换文件自带的封面",
+      "replaceCoverHint": "本地有专辑名时，默认只替换同名专辑的封面。可用「使用本地信息」还原。",
+      "allowDifferentAlbum": "本次也允许专辑名不同或缺失（可能换成其他版本的封面）",
+      "replaceCoverSwitchOff": "在线补全的封面开关关着，不能替换"
     }
   },
   "librarySuiteOnboarding": {
@@ -9077,7 +9274,7 @@ export default {
       },
       "desktop": {
         "windowNormal": "桌面版多出三项功能：窗口层级、系统托盘和遥控窗口。先从普通主窗口开始。",
-        "wallpaper": "壁纸模式会把窗口放到桌面底层，歌词铺在桌面上；键盘在此模式下不可用。",
+        "wallpaper": "壁纸模式会把窗口放到桌面底层，歌词铺在桌面上；控制键在此模式下不可用，点文本框会在输入浮窗里用键盘和输入法输入。",
         "wallpaperExit": "所以退出壁纸模式不能靠点窗口。走托盘菜单里的「壁纸模式」，或者在命令窗口里搜同一条命令。",
         "trayIcon": "托盘图标位于任务栏角落。最小化到托盘后，主窗口不在任务栏，但播放和媒体键仍正常。",
         "trayMenu": "托盘菜单可在不打开主窗口的情况下显示/隐藏窗口、打开遥控窗口、设置透明和置顶等。壁纸模式下，托盘是退出入口。",
@@ -9359,5 +9556,48 @@ export default {
       "startFailed": "Soloist 没能启动。",
       "failed": "操作没有完成，详情见运行日志。"
     }
+  },
+  "fia": {
+    "external": "编辑外部 FIA 文件",
+    "fileHint": "拖入或选择 .fia 文件，修改后另存副本，不影响当前歌曲。",
+    "pick": "选择 .fia 文件",
+    "temporary": "只应用到这次播放",
+    "edit": "修改整句内容",
+    "wordText": "词块内容",
+    "addTranslation": "添加译文",
+    "loop": "单句循环",
+    "zoom": "时间轴缩放",
+    "guide": "拖时间数字定位，拖短刻度平移，拖词块两端校时",
+    "follow": "跟随播放",
+    "head": "播放位置",
+    "timeline": "时间轴",
+    "from": "开始",
+    "to": "结束",
+    "done": "完成",
+    "audio": "加载试听音频",
+    "title": "FIA 歌词编辑器",
+    "hint": "在时间轴上试听、逐字校时或修改歌词",
+    "failed": "无法打开歌词编辑器",
+    "drag": "拖两端校时，拖中间平移，点刻度试听",
+    "out": "缩小时间轴",
+    "in": "放大时间轴",
+    "keep": "继续编辑",
+    "discard": "放弃修改",
+    "download": "下载 .fia",
+    "apply": "应用到本曲",
+    "applyFailed": "未能应用歌词。草稿已保留，可以重试或下载 .fia 文件。",
+    "applyHint": "应用会替换本曲已导入的歌词。",
+    "switched": "歌曲已切换，仍可下载草稿。",
+    "pause": "暂停",
+    "play": "播放",
+    "listen": "从选区前试听",
+    "locate": "定位当前句",
+    "undo": "撤销",
+    "redo": "重做",
+    "line": "整句",
+    "start": "开始（毫秒）",
+    "end": "结束（毫秒）",
+    "text": "原文（修改会重新估算本句逐字时间）",
+    "translation": "译文"
   }
 } as const;

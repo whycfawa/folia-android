@@ -59,6 +59,10 @@ void installNativeAndroidBridge();
 installAppleMusicAndroidBridge();
 installFnMusicAndroidBridge();
 
-void import('./bootstrap');
+if (new URLSearchParams(window.location.search).has('fiaEditor')) {
+    void import('./components/fiaEditor/standalone');
+} else {
+    void import('./bootstrap');
+}
 // window.__foliaDev and the ?skipStartup / ?mockSong launch flags (src/dev/devLaunchFlags.ts).
 if (import.meta.env.DEV) void import('./dev/devTools');

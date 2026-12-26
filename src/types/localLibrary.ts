@@ -90,9 +90,10 @@ export interface LocalSongOnlineMetadata {
   album?: { id?: number | string; name: string };
   coverUrl?: string;
   /**
-   * 'strict': taken by the automatic metadata fill's strict acceptance (services/localMetadataFill.ts); only such a
-   * match may fill a song's missing fields. 'auto': taken by the loose automatic match of earlier versions; kept
-   * for reference, never fills. 'legacy': carried over by the v8 migration. 'manual': picked in a match dialog.
+   * 'strict': taken by the automatic metadata fill's strict acceptance (services/localMetadataFill.ts), or a near
+   * candidate the user confirmed in the folder batch; only such a match may fill a song's missing fields. 'auto':
+   * taken by the loose automatic match of earlier versions; kept for reference, never fills. 'legacy': carried over by
+   * the v8 migration. 'manual': picked in a match dialog.
    */
   matchMode: 'strict' | 'auto' | 'manual' | 'legacy';
   matchedAt: number;
@@ -101,6 +102,13 @@ export interface LocalSongOnlineMetadata {
    * the match no longer fills anything.
    */
   fileSignature?: string;
+  /**
+   * A 'strict' match the user let replace the file's own cover (the folder batch's option): its cover is shown even
+   * where the file has one, as long as the cover switch is on. Kept when a later automatic match replaces this one;
+   * dropped when the user picks the file's cover in a match window, and gone with the match (a restore, "don't use
+   * online data") or once the file changes (a match for an earlier file fills nothing, its choice included).
+   */
+  replacesLocalCover?: boolean;
 }
 
 export interface LocalSongReference {

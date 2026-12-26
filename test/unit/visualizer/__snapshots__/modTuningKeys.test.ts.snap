@@ -499,6 +499,20 @@ exports[`mod tuning keys > are pinned, so a renamed or dropped key is a visible 
       "type": "boolean",
     },
   },
+  "miro": {
+    "keywordColors": {
+      "type": "boolean",
+    },
+    "themeColorMix": {
+      "max": 1,
+      "min": 0,
+      "step": 0.01,
+      "type": "number",
+    },
+    "transparent": {
+      "type": "boolean",
+    },
+  },
   "monet": {
     "audioStyle": {
       "options": [
@@ -552,6 +566,7 @@ exports[`mod tuning keys > are pinned, so a renamed or dropped key is a visible 
     "behind": {
       "options": [
         "night",
+        "snowNight",
         "aquarium",
         "backdrop",
       ],
@@ -589,6 +604,9 @@ exports[`mod tuning keys > are pinned, so a renamed or dropped key is a visible 
       "max": 2,
       "min": 0.5,
       "type": "number",
+    },
+    "directWrite": {
+      "type": "boolean",
     },
     "doodle": {
       "max": 1,
@@ -660,6 +678,16 @@ exports[`mod tuning keys > are pinned, so a renamed or dropped key is a visible 
     "snow": {
       "max": 3,
       "min": 0,
+      "type": "number",
+    },
+    "snowGroundLight": {
+      "max": 1,
+      "min": 0,
+      "type": "number",
+    },
+    "snowGroundMelt": {
+      "max": 3,
+      "min": 0.2,
       "type": "number",
     },
     "snowMelt": {

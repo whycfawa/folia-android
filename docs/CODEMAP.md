@@ -51,6 +51,7 @@
 | 64+ | `src/services/db.ts` |
 | 64+ | `src/services/onlineMusic/providerRegistry.ts` |
 | 64+ | `src/services/onlineMusic/songMetadata.ts` |
+| 64+ | `src/stores/motionSignals.ts` |
 | 64+ | `src/stores/useAppViewStore.ts` |
 | 64+ | `src/stores/useAudioSettingsStore.ts` |
 | 64+ | `src/stores/useOnlineProviderAccountStore.ts` |
@@ -67,6 +68,7 @@
 | 32+ | `src/components/visualizer/backgrounds/definition.ts` |
 | 32+ | `src/components/visualizer/hanabi/types.ts` |
 | 32+ | `src/components/visualizer/machi/engine/materials.ts` |
+| 32+ | `src/components/visualizer/panelRows.tsx` |
 | 32+ | `src/components/visualizer/registry.tsx` |
 | 32+ | `src/components/visualizer/tuningDefinition.ts` |
 | 32+ | `src/components/visualizer/tuningRegistry.ts` |
@@ -80,6 +82,7 @@
 | 32+ | `src/library/suites/bravais/bravaisConstants.ts` |
 | 32+ | `src/library/suites/bravais/bravaisLayer.ts` |
 | 32+ | `src/mods/folium/api.ts` |
+| 32+ | `src/mods/folium/dto.ts` |
 | 32+ | `src/mods/folium/sources/contract.ts` |
 | 32+ | `src/mods/runtime/status.ts` |
 | 32+ | `src/services/appDatabase.ts` |
@@ -87,9 +90,10 @@
 | 32+ | `src/services/beatFx/beatEffects.ts` |
 | 32+ | `src/services/navidromeService.ts` |
 | 32+ | `src/services/onlineMusic/failure/onlineFailureCase.ts` |
-| 32+ | `src/stores/motionSignals.ts` |
+| 32+ | `src/services/playbackAdapters.ts` |
 | 32+ | `src/stores/storagePrimitives.ts` |
 | 32+ | `src/stores/useCollectionNavigationStore.ts` |
+| 32+ | `src/stores/useDesktopSettingsStore.ts` |
 | 32+ | `src/stores/usePlayerChromeSettingsStore.ts` |
 | 32+ | `src/stores/useSettingsModalStore.ts` |
 | 32+ | `src/stores/useThemeSettingsStore.ts` |
@@ -125,6 +129,7 @@
 - `dev/probes/collectionMorph.probe.tsx`
 - `dev/probes/coverSizeAudit.probe.tsx`
 - `dev/probes/exploreSurface.probe.tsx`
+- `dev/probes/fiaEditor.probe.tsx`
 - `dev/probes/fmTab.probe.tsx`
 - `dev/probes/foliumSelectField.probe.tsx`
 - `dev/probes/globalLyricOffsetRuler.probe.tsx`
@@ -291,6 +296,7 @@
 - `src/components/visualizer/lumiere/entry.tsx`
 - `src/components/visualizer/machi/entry.tsx`
 - `src/components/visualizer/metaphor/entry.tsx`
+- `src/components/visualizer/miro/entry.tsx`
 - `src/components/visualizer/monet/entry.tsx`
 - `src/components/visualizer/nebbia/entry.tsx`
 - `src/components/visualizer/partita/entry.tsx`
@@ -318,6 +324,7 @@
 - `src/components/visualizer/lumiere/tuning.ts`
 - `src/components/visualizer/machi/tuning.ts`
 - `src/components/visualizer/metaphor/tuning.ts`
+- `src/components/visualizer/miro/tuning.ts`
 - `src/components/visualizer/monet/tuning.ts`
 - `src/components/visualizer/nebbia/tuning.ts`
 - `src/components/visualizer/partita/tuning.ts`
@@ -345,6 +352,7 @@
 - `src/components/visualizer/lumiere/tuning.ts`
 - `src/components/visualizer/machi/tuning.ts`
 - `src/components/visualizer/metaphor/tuning.ts`
+- `src/components/visualizer/miro/tuning.ts`
 - `src/components/visualizer/monet/tuning.ts`
 - `src/components/visualizer/nebbia/tuning.ts`
 - `src/components/visualizer/partita/tuning.ts`
