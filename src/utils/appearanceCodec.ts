@@ -668,7 +668,10 @@ export const compressConfig = (config: any): string => {
     if (config.songThemeAutoGenerateEnabled !== undefined) minified.stag = config.songThemeAutoGenerateEnabled;
     if (config.themeGenerationSource !== undefined) minified.tgs = config.themeGenerationSource;
     if (config.followSystemTheme !== undefined) minified.fst = config.followSystemTheme;
+    // The old combined switch is still accepted and both new switches take precedence over it.
     if ((config as ConfigFields).aiThemeDecorationsEnabled !== undefined) (minified as ConfigFields).atd = (config as ConfigFields).aiThemeDecorationsEnabled;
+    if ((config as ConfigFields).aiThemeWordColorsEnabled !== undefined) (minified as ConfigFields).atwc = (config as ConfigFields).aiThemeWordColorsEnabled;
+    if ((config as ConfigFields).aiThemeLyricsIconsEnabled !== undefined) (minified as ConfigFields).atli = (config as ConfigFields).aiThemeLyricsIconsEnabled;
     if (config.stageTrackPillMode !== undefined) minified.stp = config.stageTrackPillMode;
     if (config.stageTrackPillTimeoutSec !== undefined) minified.stpt = config.stageTrackPillTimeoutSec;
     if (config.stageTrackPillOnHome !== undefined) minified.stph = config.stageTrackPillOnHome;
@@ -741,6 +744,8 @@ export const decompressConfig = (str: string): any => {
         || parsed.smb !== undefined
         || parsed.fst !== undefined
         || (parsed as { atd?: unknown }).atd !== undefined
+        || (parsed as { atwc?: unknown }).atwc !== undefined
+        || (parsed as { atli?: unknown }).atli !== undefined
         // The now playing card's three keys. Listed like the rest so a hand-written JSON that only
         // carries the card is still recognised as the minified shape rather than falling through to
         // the long-name branch, where none of them is a valid key.
@@ -832,6 +837,10 @@ export const decompressConfig = (str: string): any => {
         if (parsed.fst !== undefined) decompressed.followSystemTheme = parsed.fst;
         const atd: unknown = (parsed as { atd?: unknown }).atd;
         if (atd !== undefined) (decompressed as Record<string, unknown>).aiThemeDecorationsEnabled = atd;
+        const atwc: unknown = (parsed as { atwc?: unknown }).atwc;
+        if (atwc !== undefined) (decompressed as Record<string, unknown>).aiThemeWordColorsEnabled = atwc;
+        const atli: unknown = (parsed as { atli?: unknown }).atli;
+        if (atli !== undefined) (decompressed as Record<string, unknown>).aiThemeLyricsIconsEnabled = atli;
         if (parsed.stp !== undefined) decompressed.stageTrackPillMode = parsed.stp;
         if (parsed.stpt !== undefined) decompressed.stageTrackPillTimeoutSec = parsed.stpt;
         if (parsed.stph !== undefined) decompressed.stageTrackPillOnHome = parsed.stph;
@@ -865,7 +874,7 @@ export const decompressConfig = (str: string): any => {
             'pendoloTuning', 'sonnetTuning', 'smartBeat', 'temperaTuning', 'lumiereTuning', 'foliumParams',
             'urlBackgroundList', 'urlBackgroundSelectedId',
             'songThemeAutoSwitchEnabled', 'songThemeAutoGenerateEnabled', 'themeGenerationSource', 'followSystemTheme',
-            'aiThemeDecorationsEnabled',
+            'aiThemeDecorationsEnabled', 'aiThemeWordColorsEnabled', 'aiThemeLyricsIconsEnabled',
             'stageTrackPillMode', 'stageTrackPillTimeoutSec', 'stageTrackPillOnHome', 'stageTrackPillPosition',
             'stageTrackPillInObs',
             'libraryWallStackEdges',

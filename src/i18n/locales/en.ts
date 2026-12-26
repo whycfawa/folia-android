@@ -3933,7 +3933,19 @@ export default {
     "deleteDiagnosticsDone": "Deleted {{count}} diagnostic file(s)",
     "deleteDiagnosticsEmpty": "No diagnostic files to delete",
     "deleteDiagnosticsFailed": "Delete failed",
-    "copyDiagnosticsFailed": "Copy failed, try again later"
+    "copyDiagnosticsFailed": "Copy failed, try again later",
+    "contributors": "Contributors",
+    "contributorFind": "Find this contributor",
+    "contributorDone": "All lit up! Thanks to every contributor.",
+    "contributorReplay": "Play again",
+    "contributorProfile": "Open {{name}}’s profile",
+    "contributorList": "Contributor list",
+    "contributorSearch": "Search by name or GitHub handle",
+    "contributorLocate": "Locate {{name}} on the wall",
+    "contributorLocateHint": "Double-click for a hint",
+    "contributorHint": "Drag to explore. Double-click a tile to view a profile.",
+    "contributorMiss": "Keep looking",
+    "contributorProgress": "{{found}} / {{total}} lit up"
   },
   "listeningRank": {
     "week": "Listening ranking · Last week",
@@ -6135,7 +6147,15 @@ export default {
     "trackClickFilteredQueueDesc": "With a playlist, album, folder or other song list filtered, clicking a song queues only the songs the filter shows. Off, the whole list is queued, starting from the song you clicked, and the filter only narrows what you see. Play all, shuffle and add to queue are unaffected: with a filter on they always use the filtered songs.",
     "settingsHeadingAiThemeDecorations": "Lyric decorations",
     "aiThemeDecorations": "Keyword colors and lyric icons",
-    "aiThemeDecorationsDesc": "Turn keyword coloring and theme icons on or off. The saved theme keeps its colors and icons when this is off."
+    "aiThemeDecorationsDesc": "Turn keyword coloring and theme icons on or off. The saved theme keeps its colors and icons when this is off.",
+    "miroSnowNight": "Nebbia · Snowy street",
+    "miroSnowNightHint": "Replace the paper with a lightweight snowy street. This turns off transparent background. A transparent player still shows the desktop.",
+    "miroSwapTranslation": "Swap lyrics and translation",
+    "miroSwapTranslationHint": "Write the translation stroke by stroke with the original below. Lines without a translation keep the original.",
+    "aiThemeWordColors": "Keyword coloring",
+    "aiThemeWordColorsDesc": "Color lyrics by keyword.",
+    "aiThemeLyricsIcons": "Lyric icons",
+    "aiThemeLyricsIconsDesc": "Show theme icons beside the lyrics."
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6324,6 +6344,29 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Private QQ Music Playlists",
         "description": "When signed in, your own private playlists now load their songs, with real paging. Self-hosted backends must run qq-music-api 3.1.2 or later; older backends fall back automatically, and a playlist that cannot be read now says it is not public instead of silently showing as empty."
+      }
+    },
+    "v0_8_6": {
+      "intro": "Welcome to 0.8.6, Neve Update SP1. Watch Miro write translated lyrics stroke by stroke over a snowy street.",
+      "miroSnow": {
+        "title": "Miro · Snowy street",
+        "description": "Bring Nebbia’s streetlights and falling snow to Miro, or turn on background transparency to use your own backdrop."
+      },
+      "miroTranslation": {
+        "title": "Miro · Handwritten translations",
+        "description": "Swap the lyrics and translation to write the translation on the main line with the original below. Lines without a translation keep the original text."
+      },
+      "miroColors": {
+        "title": "Miro · Paper colors",
+        "description": "Highlight keywords and adjust how much of your theme colors the paper, ripples and text use. The ripples now respond more gently to the music."
+      },
+      "nebbiaGlass": {
+        "title": "Nebbia · Soft focus",
+        "description": "Direct handwriting keeps the background blurred without wipe marks or droplets. Adjust the mist to soften or sharpen the view."
+      },
+      "modPreview": {
+        "title": "Mod market · Previews",
+        "description": "Mod descriptions now display images and tables. Open the preview tab for a larger view when a preview is available."
       }
     },
     "v0_8_5": {

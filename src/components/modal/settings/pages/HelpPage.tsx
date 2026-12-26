@@ -7,10 +7,12 @@ import { IS_ANDROID_WEBVIEW, PRIMARY_MODIFIER_LABEL } from '../../../../utils/pl
 import { QQ_COMMUNITY_GROUP_NUMBER } from '../../../shared/qqCommunity';
 import { HELP_TAB_PLAYER_CONTROLS, HELP_TAB_PRIMARY_SHORTCUTS } from '../../userGuideContent';
 import { Button, CopyButton, CopyValue, Group, Keys, Row, Value, type SettingsGroupDef } from '../kit';
-import { openOutsideLink } from '../../../../utils/system/outsideLink';
+import { openOutsideLink, opensThroughDesktopApp } from '../../../../utils/system/outsideLink';
 import { FoundUpdateRow } from './FoundUpdateRow';
 import { ChinaDrivesRow } from './ChinaDrivesRow';
 import { iconLabel } from './iconLabel';
+import { getProjectContributors } from '../../../../utils/projectContributors';
+import ContributorsWindow from '../../../contributors/ContributorsWindow';
 import { buildDiagnosticReport } from '../../../../utils/buildDiagnosticReport';
 import { canDeleteExportedDiagnostics, deleteExportedDiagnostics, exportDiagnosticReport } from '../../../../services/exportDiagnosticReport';
 import { copyText } from '../../../../utils/system/clipboard';
@@ -60,6 +62,7 @@ const SHORTCUTS: SettingsGroupDef = { id: 'helpShortcuts', titleKey: 'help.keybo
 const PLAYER_KEYS: SettingsGroupDef = { id: 'helpPlayerControls', titleKey: 'help.playerControls' };
 const SUPPORT: SettingsGroupDef = { id: 'helpSupport', titleKey: 'aiHelp.title' };
 const ABOUT: SettingsGroupDef = { id: 'helpAbout', titleKey: 'help.version' };
+const HAS_CONTRIBUTORS = getProjectContributors().length > 0;
 
 /** Two columns that become one where a column would be narrower than 280px. */
 const COLUMNS_CLASS = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-3';
@@ -163,6 +166,14 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
             console.warn('[Settings] diagnostics:delete-failed', error);
             setDiagnosticsDelete('failed');
         }
+    };
+    const [showContributors, setShowContributors] = React.useState(false);
+    const openContributors = () => {
+        if (opensThroughDesktopApp()) {
+            setShowContributors(true);
+            return;
+        }
+        void openOutsideLink(new URL('?contributors', window.location.href).href);
     };
 
     return (
@@ -275,7 +286,12 @@ const HelpPage: React.FC<HelpPageProps> = ({ onOpenReleaseNotes, onOpenAiHelp, o
                         <ExternalLink size={12} />
                     </Button>
                 </Row>
+                {HAS_CONTRIBUTORS && (
+                    <Row label={iconLabel(Users, t('help.contributors'))} onClick={openContributors} />
+                )}
             </Group>
+
+            {showContributors && <ContributorsWindow onClose={() => setShowContributors(false)} />}
         </>
     );
 };

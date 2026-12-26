@@ -3933,7 +3933,19 @@ export default {
     "deleteDiagnosticsDone": "已删除 {{count}} 个诊断文件",
     "deleteDiagnosticsEmpty": "没有可删除的诊断文件",
     "deleteDiagnosticsFailed": "清除失败",
-    "copyDiagnosticsFailed": "复制失败，请稍后重试"
+    "copyDiagnosticsFailed": "复制失败，请稍后重试",
+    "contributors": "贡献者",
+    "contributorFind": "找到这位贡献者",
+    "contributorDone": "全部点亮，感谢每一位贡献者！",
+    "contributorReplay": "再玩一次",
+    "contributorProfile": "打开 {{name}} 的主页",
+    "contributorList": "贡献者名单",
+    "contributorSearch": "搜索昵称或 GitHub 账号",
+    "contributorLocate": "定位 {{name}} 的头像",
+    "contributorLocateHint": "双击头像，提示位置",
+    "contributorHint": "拖动找头像，双击墙上头像查看主页",
+    "contributorMiss": "再找找",
+    "contributorProgress": "已点亮 {{found}} / {{total}}"
   },
   "listeningRank": {
     "week": "听歌排行 · 最近一周",
@@ -6135,7 +6147,15 @@ export default {
     "trackClickFilteredQueueDesc": "在歌单、专辑、文件夹等列表里筛选后点一首歌，播放队列只放筛出来的歌。关着时放整个列表，从点的这首开始，筛选只缩小显示范围。「播放全部」「随机播放」「加入队列」不受影响，开着筛选时总是只处理筛出的歌。",
     "settingsHeadingAiThemeDecorations": "歌词装饰",
     "aiThemeDecorations": "关键词着色与歌词图标",
-    "aiThemeDecorationsDesc": "控制关键词着色和主题图标显示。关闭后歌词不再按关键词着色，也不显示主题图标；已保存主题的内容不受影响。"
+    "aiThemeDecorationsDesc": "控制关键词着色和主题图标显示。关闭后歌词不再按关键词着色，也不显示主题图标；已保存主题的内容不受影响。",
+    "miroSnowNight": "雾笺 · 雪夜街道",
+    "miroSnowNightHint": "用轻量版雾笺街景和飘雪替换纸面。与背景透明互斥，播放页透明时透出桌面。",
+    "miroSwapTranslation": "主歌词与译文互换",
+    "miroSwapTranslationHint": "逐笔书写译文，原文放在下方。没有译文的行照常书写原文。",
+    "aiThemeWordColors": "关键词着色",
+    "aiThemeWordColorsDesc": "按关键词给歌词着色。",
+    "aiThemeLyricsIcons": "歌词图标",
+    "aiThemeLyricsIconsDesc": "在歌词旁显示主题图标。"
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6324,6 +6344,29 @@ export default {
       "qqPrivatePlaylists": {
         "title": "QQ 音乐不公开歌单",
         "description": "登录后，自己创建的不公开歌单也能读取歌曲，并支持真正的分页加载。自建后端需要升级到 qq-music-api 3.1.2 或更新版本；旧后端会自动回退，读不到时会明确提示「不是公开歌单」，不再静默显示为空。"
+      }
+    },
+    "v0_8_6": {
+      "intro": "欢迎来到 0.8.6「Neve Update SP1」。在米偌的雪夜里，看译文跟着歌声一笔一画写出。",
+      "miroSnow": {
+        "title": "米偌 · 雪夜街道",
+        "description": "开启「雾笺 · 雪夜街道」，让街灯和飘雪映在歌词背后。也可以开启「背景透明」，搭配自己选择的背景。"
+      },
+      "miroTranslation": {
+        "title": "米偌 · 译文手写",
+        "description": "开启「主歌词与译文互换」，译文逐笔写在主行，原文显示在下方。没有译文的行仍然书写原文。"
+      },
+      "miroColors": {
+        "title": "米偌 · 纸面配色",
+        "description": "开启关键字着色，或调节主题色占比，让纸面、波纹和文字跟随主题。波纹随音乐起伏得更自然。"
+      },
+      "nebbiaGlass": {
+        "title": "雾笺 · 柔焦玻璃",
+        "description": "直接手写时保留背景模糊，隐藏擦痕和水滴。调节「雾气浓度」就能改变背景的朦胧程度。"
+      },
+      "modPreview": {
+        "title": "模组市场 · 图文预览",
+        "description": "模组说明可以显示配图和表格。模组提供预览图时，切到「预览图」就能查看大图。"
       }
     },
     "v0_8_5": {

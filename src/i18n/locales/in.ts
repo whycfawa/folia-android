@@ -3933,7 +3933,19 @@ export default {
     "deleteDiagnosticsDone": "{{count}} file diagnostik dihapus",
     "deleteDiagnosticsEmpty": "Tidak ada file diagnostik untuk dihapus",
     "deleteDiagnosticsFailed": "Gagal menghapus",
-    "copyDiagnosticsFailed": "Gagal menyalin, coba lagi nanti"
+    "copyDiagnosticsFailed": "Gagal menyalin, coba lagi nanti",
+    "contributors": "Kontributor",
+    "contributorFind": "Temukan kontributor ini",
+    "contributorDone": "Semuanya menyala! Terima kasih kepada setiap kontributor.",
+    "contributorReplay": "Main lagi",
+    "contributorProfile": "Buka profil {{name}}",
+    "contributorList": "Daftar kontributor",
+    "contributorSearch": "Cari nama atau akun GitHub",
+    "contributorLocate": "Temukan avatar {{name}} di dinding",
+    "contributorLocateHint": "Ketuk dua kali untuk petunjuk",
+    "contributorHint": "Geser untuk mencari. Ketuk dua kali pada ubin untuk melihat profil.",
+    "contributorMiss": "Coba cari lagi",
+    "contributorProgress": "{{found}} / {{total}} menyala"
   },
   "listeningRank": {
     "week": "Peringkat dengar · Minggu terakhir",
@@ -6135,7 +6147,15 @@ export default {
     "trackClickFilteredQueueDesc": "Saat playlist, album, folder, atau daftar lagu lain sedang difilter, mengklik lagu hanya memasukkan lagu hasil filter ke antrean. Jika mati, seluruh daftar dimasukkan ke antrean, mulai dari lagu yang diklik; filter hanya mempersempit tampilan. Putar semua, putar acak, dan tambah ke antrean tidak terpengaruh: saat filter aktif, semuanya selalu memakai lagu hasil filter.",
     "settingsHeadingAiThemeDecorations": "Dekorasi lirik",
     "aiThemeDecorations": "Warna kata kunci dan ikon lirik",
-    "aiThemeDecorationsDesc": "Mengaktifkan atau menonaktifkan pewarnaan kata kunci dan ikon tema. Isi tema yang tersimpan tidak berubah."
+    "aiThemeDecorationsDesc": "Mengaktifkan atau menonaktifkan pewarnaan kata kunci dan ikon tema. Isi tema yang tersimpan tidak berubah.",
+    "miroSnowNight": "Nebbia · Jalan bersalju",
+    "miroSnowNightHint": "Ganti kertas dengan pemandangan salju ringan. Latar transparan akan dimatikan. Pemutar transparan tetap menampilkan desktop.",
+    "miroSwapTranslation": "Tukar lirik dan terjemahan",
+    "miroSwapTranslationHint": "Tulis terjemahan goresan demi goresan dengan lirik asli di bawahnya. Baris tanpa terjemahan tetap memakai lirik asli.",
+    "aiThemeWordColors": "Warna kata kunci",
+    "aiThemeWordColorsDesc": "Warnai lirik berdasarkan kata kunci.",
+    "aiThemeLyricsIcons": "Ikon lirik",
+    "aiThemeLyricsIconsDesc": "Tampilkan ikon tema di samping lirik."
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6324,6 +6344,29 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Playlist Pribadi QQ Music",
         "description": "Setelah masuk, playlist pribadi buatan Anda kini dapat memuat lagu dengan paging sungguhan. Backend yang di-host sendiri harus memakai qq-music-api 3.1.2 atau lebih baru; backend lama beralih otomatis, dan playlist yang tidak dapat dibaca kini menjelaskan bahwa playlist itu tidak publik, alih-alih tampil kosong tanpa keterangan."
+      }
+    },
+    "v0_8_6": {
+      "intro": "Selamat datang di 0.8.6, Neve Update SP1. Saksikan Miro menulis terjemahan lirik goresan demi goresan di jalan bersalju pada malam hari.",
+      "miroSnow": {
+        "title": "Miro · Jalan bersalju",
+        "description": "Tampilkan lampu jalan dan salju dari Nebbia di Miro, atau aktifkan latar transparan untuk memakai latar pilihanmu."
+      },
+      "miroTranslation": {
+        "title": "Miro · Terjemahan tulisan tangan",
+        "description": "Tukar lirik dan terjemahan agar terjemahan ditulis di baris utama dan lirik asli tampil di bawahnya. Baris tanpa terjemahan tetap menampilkan lirik asli."
+      },
+      "miroColors": {
+        "title": "Miro · Warna kertas",
+        "description": "Warnai kata kunci dan atur porsi warna tema pada kertas, riak, dan teks. Riak kini bergerak lebih lembut mengikuti musik."
+      },
+      "nebbiaGlass": {
+        "title": "Nebbia · Kaca buram",
+        "description": "Tulisan tangan langsung mempertahankan latar buram tanpa bekas usapan dan tetesan air. Sesuaikan ketebalan kabut untuk mengatur keburaman."
+      },
+      "modPreview": {
+        "title": "Pasar mod · Pratinjau",
+        "description": "Deskripsi mod kini mendukung gambar dan tabel. Buka tab pratinjau untuk memperbesar gambar jika tersedia."
       }
     },
     "v0_8_5": {

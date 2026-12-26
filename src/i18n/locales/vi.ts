@@ -3933,7 +3933,19 @@ export default {
     "deleteDiagnosticsEmpty": "No diagnostic files to delete",
     "deleteDiagnosticsFailed": "Delete failed",
     "copyDiagnosticsFailed": "Copy failed, try again later",
-    "officialWebsite": "Trang web chính thức"
+    "officialWebsite": "Trang web chính thức",
+    "contributors": "Những người đóng góp",
+    "contributorFind": "Tìm người đóng góp này",
+    "contributorDone": "Tất cả đã sáng lên! Cảm ơn từng người đã đóng góp.",
+    "contributorReplay": "Chơi lại",
+    "contributorProfile": "Mở trang cá nhân của {{name}}",
+    "contributorList": "Danh sách người đóng góp",
+    "contributorSearch": "Tìm theo tên hoặc tài khoản GitHub",
+    "contributorLocate": "Tìm ảnh của {{name}} trên bảng",
+    "contributorLocateHint": "Nhấn đúp để xem gợi ý",
+    "contributorHint": "Kéo để tìm ảnh. Nhấn đúp vào ô để xem hồ sơ.",
+    "contributorMiss": "Tìm tiếp nhé",
+    "contributorProgress": "Đã thắp sáng {{found}} / {{total}}"
   },
   "listeningRank": {
     "week": "Xếp hạng nghe · Tuần qua",
@@ -6135,7 +6147,15 @@ export default {
     "trackClickFilteredQueueDesc": "Khi đang lọc một danh sách phát, album, thư mục hoặc danh sách bài hát khác, bấm vào một bài sẽ chỉ đưa các bài đang hiện vào hàng đợi. Khi tắt, cả danh sách được đưa vào hàng đợi, bắt đầu từ bài bạn bấm; bộ lọc chỉ thu hẹp phần hiển thị. Phát tất cả, phát ngẫu nhiên và thêm vào hàng đợi không bị ảnh hưởng: khi đang lọc, chúng luôn dùng các bài đã lọc.",
     "settingsHeadingAiThemeDecorations": "Trang trí lời bài hát",
     "aiThemeDecorations": "Màu từ khóa và biểu tượng lời bài hát",
-    "aiThemeDecorationsDesc": "Bật/tắt màu từ khóa và biểu tượng chủ đề. Nội dung chủ đề đã lưu không thay đổi."
+    "aiThemeDecorationsDesc": "Bật/tắt màu từ khóa và biểu tượng chủ đề. Nội dung chủ đề đã lưu không thay đổi.",
+    "miroSnowNight": "Nebbia · Phố đêm tuyết",
+    "miroSnowNightHint": "Thay nền giấy bằng cảnh tuyết nhẹ và tắt nền trong suốt. Trình phát trong suốt vẫn hiện màn hình nền.",
+    "miroSwapTranslation": "Đổi chỗ lời gốc và bản dịch",
+    "miroSwapTranslationHint": "Viết bản dịch từng nét, đặt lời gốc bên dưới. Dòng không có bản dịch vẫn dùng lời gốc.",
+    "aiThemeWordColors": "Màu từ khóa",
+    "aiThemeWordColorsDesc": "Tô màu lời bài hát theo từ khóa.",
+    "aiThemeLyricsIcons": "Biểu tượng lời bài hát",
+    "aiThemeLyricsIconsDesc": "Hiển thị biểu tượng chủ đề bên cạnh lời bài hát."
   },
   "releaseNotes": {
     "v0_7_0": {
@@ -6324,6 +6344,29 @@ export default {
       "qqPrivatePlaylists": {
         "title": "Danh sách phát QQ Music riêng tư",
         "description": "Sau khi đăng nhập, danh sách phát riêng tư của bạn nay có thể tải bài hát với phân trang thực tế. Máy chủ tự lưu trữ cần chạy qq-music-api 3.1.2 trở lên; phiên bản cũ hơn sẽ tự động quay về cơ chế dự phòng, và danh sách phát không đọc được sẽ báo rõ là danh sách không công khai thay vì hiển thị trống."
+      }
+    },
+    "v0_8_6": {
+      "intro": "Chào mừng bạn đến với 0.8.6, Neve Update SP1. Ngắm Miro viết từng nét lời dịch trên nền phố đêm tuyết rơi.",
+      "miroSnow": {
+        "title": "Miro · Phố đêm tuyết rơi",
+        "description": "Dùng ánh đèn đường và tuyết rơi của Nebbia trong Miro hoặc bật nền trong suốt để dùng hình nền riêng."
+      },
+      "miroTranslation": {
+        "title": "Miro · Viết tay lời dịch",
+        "description": "Hoán đổi lời gốc và bản dịch để viết từng nét lời dịch ở dòng chính và hiện lời gốc bên dưới. Dòng chưa có bản dịch vẫn hiện lời gốc."
+      },
+      "miroColors": {
+        "title": "Miro · Màu giấy",
+        "description": "Tô màu từ khóa và điều chỉnh mức độ áp dụng màu chủ đề cho giấy, gợn sóng và chữ. Gợn sóng chuyển động nhẹ nhàng hơn theo nhạc."
+      },
+      "nebbiaGlass": {
+        "title": "Nebbia · Kính mờ",
+        "description": "Khi viết tay trực tiếp, nền vẫn mờ nhưng không còn vệt lau và giọt nước. Điều chỉnh độ đậm của sương để thay đổi độ mờ."
+      },
+      "modPreview": {
+        "title": "Chợ mod · Xem trước",
+        "description": "Phần mô tả mod hỗ trợ hình ảnh và bảng. Nếu có ảnh xem trước, hãy mở thẻ xem trước để xem ảnh lớn hơn."
       }
     },
     "v0_8_5": {

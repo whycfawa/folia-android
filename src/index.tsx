@@ -59,8 +59,11 @@ void installNativeAndroidBridge();
 installAppleMusicAndroidBridge();
 installFnMusicAndroidBridge();
 
-if (new URLSearchParams(window.location.search).has('fiaEditor')) {
+const page = new URLSearchParams(window.location.search);
+if (page.has('fiaEditor')) {
     void import('./components/fiaEditor/standalone');
+} else if (page.has('contributors')) {
+    void import('./components/contributors/standalone');
 } else {
     void import('./bootstrap');
 }
