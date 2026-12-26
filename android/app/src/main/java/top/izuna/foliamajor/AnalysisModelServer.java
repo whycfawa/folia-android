@@ -29,7 +29,12 @@ import java.util.concurrent.Executors;
  */
 final class AnalysisModelServer {
     private static final String TAG = "AnalysisModelServer";
-    private static final String[] FILES = {"beat_this-wgsl.bin", "htdemucs-wgsl.bin"};
+    private static final String[] FILES = {
+            "beat_this-wgsl.bin",
+            "htdemucs-wgsl.bin",
+            "strokes-full6-wgsl.bin",
+            "strokes-own2-wgsl.bin"
+    };
 
     private final Context context;
     private final ExecutorService executor = Executors.newCachedThreadPool();

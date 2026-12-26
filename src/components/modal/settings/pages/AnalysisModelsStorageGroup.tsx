@@ -8,16 +8,16 @@ import { deleteAndroidModel } from '../../../../services/analysis/androidModelWe
 import { setStatusMessage } from '../../../../stores/useStatusMessageStore';
 
 // src/components/modal/settings/pages/AnalysisModelsStorageGroup.tsx
-// 存储页里的分析模型管理：显示两个模型是否已下载，并允许一次删掉。下载在「通用 → 安卓外壳」。
+// 存储页里的分析模型管理：显示模型是否已下载，并允许一次删掉。下载在「通用 → 安卓外壳」。
 
-const MODELS = ['beat_this', 'htdemucs'] as const;
+const MODELS = ['beat_this', 'htdemucs', 'strokes_full6', 'strokes_own2'] as const;
 const GROUP: SettingsGroupDef = { id: 'analysisModelsStorage', titleKey: 'options.modelStorageTitle' };
 
 const AnalysisModelsStorageGroup: React.FC = () => {
     const { t } = useTranslation();
     const present = React.useSyncExternalStore(subscribeModelAvailability, modelsPresent, modelsPresent);
     const [clearing, setClearing] = React.useState(false);
-    const any = present.beat_this || present.htdemucs;
+    const any = MODELS.some(model => present[model]);
 
     const clear = async () => {
         if (clearing) return;

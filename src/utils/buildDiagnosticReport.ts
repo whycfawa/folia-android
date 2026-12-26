@@ -252,7 +252,11 @@ const readSmartBeatLines = async (): Promise<string[]> => {
         '  bridge: ' + (isCapacitorAndroid() ? 'android-native' : (typeof window.electron?.runBeatThis === 'function' ? 'electron' : 'none')),
         '  models: beat_this=' + (models.beat_this ? 'yes' : 'no')
             + ' htdemucs=' + (models.htdemucs ? 'yes' : 'no')
-            + ' htdemucs_gpu=' + (models.htdemucs_gpu ? 'yes' : 'no'),
+            + ' htdemucs_gpu=' + (models.htdemucs_gpu ? 'yes' : 'no')
+            + (isCapacitorAndroid()
+                ? ' strokes_full6=' + (models.strokes_full6 ? 'yes' : 'no')
+                    + ' strokes_own2=' + (models.strokes_own2 ? 'yes' : 'no')
+                : ''),
         '  can run beat_this: ' + (canRunBeatThis() ? 'yes' : 'no') + ' gpu adapter: ' + (adapter ? 'yes' : 'no'),
         '  gpu: unsupported=' + (gpu.unsupported ? 'yes' : 'no')
             + ' worker=' + (gpu.workerActive ? 'yes' : 'no')

@@ -17,9 +17,9 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 /**
- * Beat This! / HTDemucs 权重的按需下载。
+ * Beat This! / HTDemucs / 手写笔画权重的按需下载。
  *
- * 权重不再随 APK 打包：第一次用智能动感、鼓点或分轨时，从公开镜像下载到 App 私有目录。
+ * 权重不再随 APK 打包：第一次用智能动感、鼓点、分轨或手写笔画时，从公开镜像下载到 App 私有目录。
  * 镜像按国内可达性排序，GitHub 放最后；每个镜像下载完都校验字节数与 SHA-256，
  * 校验不过就换下一个，不会把半份或错文件留给运行时。
  */
@@ -66,6 +66,32 @@ final class AnalysisModelDownloader {
             "https://github.com/chthollyphile/folia-major/releases/download/models-v1/htdemucs-wgsl.bin"
     );
 
+    private static final Spec STROKES_FULL6 = new Spec(
+            "strokes_full6",
+            "strokes-full6-wgsl.bin",
+            19_608_698L,
+            "24361ecb2f048fe91a188018644090b2d39f09a239cd771c3ab89d87861c142c",
+            "https://ghproxy.net/https://github.com/chthollyphile/folia-major/releases/download/models-v1/strokes-full6-wgsl.bin",
+            "https://gh-proxy.com/https://github.com/chthollyphile/folia-major/releases/download/models-v1/strokes-full6-wgsl.bin",
+            "https://github.com/chthollyphile/folia-major/releases/download/models-v1/strokes-full6-wgsl.bin",
+            "https://hf-mirror.com/lantudou/bihua/resolve/59909dddf12ba3aadffb73dd1ecf71c48e1168b5/full6/full6-folia.bin",
+            "https://huggingface.co/lantudou/bihua/resolve/59909dddf12ba3aadffb73dd1ecf71c48e1168b5/full6/full6-folia.bin"
+    );
+
+    private static final Spec STROKES_OWN2 = new Spec(
+            "strokes_own2",
+            "strokes-own2-wgsl.bin",
+            4_009_690L,
+            "0dff64ec6b9a51b1782b2acebf358476aaa025b1c06fea9df0de388908404825",
+            "https://ghproxy.net/https://github.com/chthollyphile/folia-major/releases/download/models-v1/strokes-own2-wgsl.bin",
+            "https://gh-proxy.com/https://github.com/chthollyphile/folia-major/releases/download/models-v1/strokes-own2-wgsl.bin",
+            "https://github.com/chthollyphile/folia-major/releases/download/models-v1/strokes-own2-wgsl.bin",
+            "https://hf-mirror.com/lantudou/bihua/resolve/59909dddf12ba3aadffb73dd1ecf71c48e1168b5/own2/own2-folia.bin",
+            "https://huggingface.co/lantudou/bihua/resolve/59909dddf12ba3aadffb73dd1ecf71c48e1168b5/own2/own2-folia.bin"
+    );
+
+    static final String[] MODELS = {"beat_this", "htdemucs", "strokes_full6", "strokes_own2"};
+
     private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(45, TimeUnit.SECONDS)
@@ -79,6 +105,8 @@ final class AnalysisModelDownloader {
     static Spec spec(String model) {
         if ("beat_this".equals(model)) return BEAT_THIS;
         if ("htdemucs".equals(model) || "htdemucs_gpu".equals(model)) return HTDEMUCS;
+        if ("strokes_full6".equals(model)) return STROKES_FULL6;
+        if ("strokes_own2".equals(model)) return STROKES_OWN2;
         return null;
     }
 

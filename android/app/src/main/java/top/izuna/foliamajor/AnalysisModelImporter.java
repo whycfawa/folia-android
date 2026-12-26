@@ -27,7 +27,7 @@ final class AnalysisModelImporter {
     private AnalysisModelImporter() {
     }
 
-    /** 返回导入的模型名（beat_this / htdemucs）；一个都没匹配上时抛 IOException。 */
+    /** 返回导入的模型名（beat_this / htdemucs / strokes_full6 / strokes_own2）；一个都没匹配上时抛 IOException。 */
     static List<String> importUri(Context context, Uri uri) throws IOException {
         if (uri == null) throw new IOException("No file was selected");
         try (InputStream raw = context.getContentResolver().openInputStream(uri)) {
@@ -96,7 +96,7 @@ final class AnalysisModelImporter {
         }
 
         AnalysisModelDownloader.Spec match = null;
-        for (String model : new String[]{"beat_this", "htdemucs"}) {
+        for (String model : AnalysisModelDownloader.MODELS) {
             AnalysisModelDownloader.Spec spec = AnalysisModelDownloader.spec(model);
             if (spec != null && spec.bytes == bytes && spec.sha256.equalsIgnoreCase(sha256)) {
                 match = spec;

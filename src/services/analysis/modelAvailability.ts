@@ -27,6 +27,8 @@ export type AutomixModelName = 'beat_this' | 'htdemucs' | 'htdemucs_gpu';
 
 export type AutomixModelsPresent = Readonly<Record<AutomixModelName, boolean>>;
 
+export type ModelsPresent = Readonly<Record<AutomixModelName | 'strokes_full6' | 'strokes_own2', boolean>>;
+
 /**
  * What the browser build answers forever, and what every build answers until the first check lands.
  *
@@ -35,9 +37,15 @@ export type AutomixModelsPresent = Readonly<Record<AutomixModelName, boolean>>;
  * one IPC round trip and then corrects upward; starting at true is a page promising stem separation
  * over an empty directory, which is the exact failure that let a gesture run zero times for a day.
  */
-const ABSENT: AutomixModelsPresent = Object.freeze({ beat_this: false, htdemucs: false, htdemucs_gpu: false });
+const ABSENT: ModelsPresent = Object.freeze({
+    beat_this: false,
+    htdemucs: false,
+    htdemucs_gpu: false,
+    strokes_full6: false,
+    strokes_own2: false,
+});
 
-let present: AutomixModelsPresent = ABSENT;
+let present: ModelsPresent = ABSENT;
 
 const listeners = new Set<() => void>();
 
@@ -53,7 +61,7 @@ export const subscribeModelAvailability = (listener: () => void): (() => void) =
  * The returned object is only replaced when a value actually changed, which is what lets it be a
  * `useSyncExternalStore` snapshot without re-rendering on every refresh.
  */
-export const modelsPresent = (): AutomixModelsPresent => present;
+export const modelsPresent = (): ModelsPresent => present;
 
 /**
  * Whether this model can run right now. Its weights being on disk is the whole of the question.
@@ -76,9 +84,15 @@ export const modelCanRun = (name: AutomixModelName): boolean => present[name];
  * Re-asks the main process. Safe to call at any time and from anywhere; failures leave the last
  * answer in place rather than downgrading a working build on one bad round trip.
  */
-export const refreshModelAvailability = async (): Promise<AutomixModelsPresent> => {
+export const refreshModelAvailability = async (): Promise<ModelsPresent> => {
     const ask = typeof window !== 'undefined' ? window.electron?.getAutomixModelsPresent : undefined;
-    let answer: { beat_this: boolean; htdemucs: boolean; htdemucs_gpu?: boolean } | null = null;
+    let answer: {
+        beat_this: boolean;
+        htdemucs: boolean;
+        htdemucs_gpu?: boolean;
+        strokes_full6?: boolean;
+        strokes_own2?: boolean;
+    } | null = null;
     if (typeof ask === 'function') {
         try {
             answer = await ask();
@@ -93,12 +107,18 @@ export const refreshModelAvailability = async (): Promise<AutomixModelsPresent> 
     }
     if (!answer) return present;
 
-    const next: AutomixModelsPresent = {
+    const next: ModelsPresent = {
         beat_this: answer.beat_this === true,
         htdemucs: answer.htdemucs === true,
         htdemucs_gpu: answer.htdemucs_gpu === true,
+        strokes_full6: answer.strokes_full6 === true,
+        strokes_own2: answer.strokes_own2 === true,
     };
-    if (next.beat_this === present.beat_this && next.htdemucs === present.htdemucs && next.htdemucs_gpu === present.htdemucs_gpu) return present;
+    if (next.beat_this === present.beat_this
+        && next.htdemucs === present.htdemucs
+        && next.htdemucs_gpu === present.htdemucs_gpu
+        && next.strokes_full6 === present.strokes_full6
+        && next.strokes_own2 === present.strokes_own2) return present;
 
     present = Object.freeze(next);
     for (const listener of listeners) listener();

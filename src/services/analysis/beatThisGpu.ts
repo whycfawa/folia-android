@@ -66,7 +66,7 @@ import { noteGpuAnalysisUnit } from './gpuActivity';
 import type { PacedRunStats } from './gpuSlices';
 import { createScheduler, watchFrames, type UnitRequest } from './scheduler';
 import { isCapacitorAndroid } from '../../platform/runtime';
-import { loadAndroidModelWeights } from './androidModelWeights';
+import { loadAndroidModelWeights, loadAndroidStrokesWeights } from './androidModelWeights';
 
 const IDLE_MS = 120_000;
 /**
@@ -364,7 +364,8 @@ const spawn = (): Worker | null => {
 
 /** The strokes' load: two whole packed files rather than one export's tensors and manifest. */
 const startStrokes = async (): Promise<boolean> => {
-    const fetchWeights = window.electron?.getStrokesGpuWeights;
+    const electronFetch = window.electron?.getStrokesGpuWeights;
+    const fetchWeights = electronFetch ?? (isCapacitorAndroid() ? loadAndroidStrokesWeights : null);
     if (typeof fetchWeights !== 'function') return false;
     makeRoom('strokes');
     const started = performance.now();
@@ -600,7 +601,7 @@ export interface StrokesGpuGlyph {
  */
 export const strokesGpuUnavailable = (): boolean => (
     unsupported || failedModels.has('strokes') || typeof window === 'undefined' || typeof Worker === 'undefined'
-    || typeof window.electron?.getStrokesGpuWeights !== 'function'
+    || (typeof window.electron?.getStrokesGpuWeights !== 'function' && !isCapacitorAndroid())
 );
 /** Glyphs one strokes request takes (STROKES_BATCH). */
 export const STROKES_GPU_BATCH = 8;

@@ -27,7 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 分析模型（Beat This! / HTDemucs）在 Android 上的读取与下载桥。
+ * 分析模型（Beat This! / HTDemucs / 手写笔画）在 Android 上的读取与下载桥。
  *
  * 权重不再随 APK 打包：present 说明本地有没有；download 从镜像下载并校验；
  * url 把本地文件经 {@link AnalysisModelServer} 以 127.0.0.1 交给 WebGPU 运行时。
@@ -60,6 +60,8 @@ public class FoliaAnalysisModelsPlugin extends Plugin {
         boolean demucs = hasModel("htdemucs-wgsl.bin");
         result.put("htdemucs", demucs);
         result.put("htdemucs_gpu", demucs);
+        result.put("strokes_full6", hasModel("strokes-full6-wgsl.bin"));
+        result.put("strokes_own2", hasModel("strokes-own2-wgsl.bin"));
         call.resolve(result);
     }
 
@@ -173,7 +175,7 @@ public class FoliaAnalysisModelsPlugin extends Plugin {
     @PluginMethod
     public void status(PluginCall call) {
         JSObject result = new JSObject();
-        for (String model : new String[]{"beat_this", "htdemucs"}) {
+        for (String model : AnalysisModelDownloader.MODELS) {
             DownloadState state = states.get(model);
             JSObject item = new JSObject();
             item.put("downloading", state != null);
@@ -269,6 +271,8 @@ public class FoliaAnalysisModelsPlugin extends Plugin {
     private static String fileOf(String model) {
         if ("beat_this".equals(model)) return "beat_this-wgsl.bin";
         if ("htdemucs".equals(model) || "htdemucs_gpu".equals(model)) return "htdemucs-wgsl.bin";
+        if ("strokes_full6".equals(model)) return "strokes-full6-wgsl.bin";
+        if ("strokes_own2".equals(model)) return "strokes-own2-wgsl.bin";
         return null;
     }
 

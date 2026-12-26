@@ -9,11 +9,11 @@ import {
 } from '../../../../services/analysis/androidModelWeights';
 
 // src/components/modal/settings/pages/AnalysisModelsGroup.tsx
-// 安卓外壳里的分析模型：两个模型合成一行，一个下载按钮按 Beat This! → HTDemucs 顺序补齐；
+// 安卓外壳里的分析模型：几个模型合成一行，一个下载按钮按 Beat This! → HTDemucs → 手写笔画顺序补齐；
 // 同一个时间只允许一个下载（busyRef 与原生 downloading 集合双重拦截）。删除入口在「存储」页。
 
-type ModelKey = 'beat_this' | 'htdemucs';
-const MODELS: ModelKey[] = ['beat_this', 'htdemucs'];
+type ModelKey = 'beat_this' | 'htdemucs' | 'strokes_full6' | 'strokes_own2';
+const MODELS: ModelKey[] = ['beat_this', 'htdemucs', 'strokes_full6', 'strokes_own2'];
 
 const AnalysisModelsGroup: React.FC = () => {
     const { t } = useTranslation();
@@ -70,8 +70,8 @@ const AnalysisModelsGroup: React.FC = () => {
         return () => { cancelled = true; window.clearInterval(timer); };
     }, [busy]);
 
-    const installedOf = (model: ModelKey) => model === 'beat_this' ? present.beat_this : present.htdemucs;
-    const allInstalled = installedOf('beat_this') && installedOf('htdemucs');
+    const installedOf = (model: ModelKey) => present[model];
+    const allInstalled = MODELS.every(installedOf);
 
     const download = async () => {
         if (busyRef.current) return;
@@ -134,7 +134,9 @@ const AnalysisModelsGroup: React.FC = () => {
         if (importFailed) return t('options.modelImportFailed');
         if (checking) return t('options.modelChecking');
         if (busy) return t('options.modelDownloadingName', {
-            name: busy === 'beat_this' ? t('options.modelBeatThis') : t('options.modelHtdemucs'),
+            name: busy === 'beat_this'
+                ? t('options.modelBeatThis')
+                : busy === 'htdemucs' ? t('options.modelHtdemucs') : t('options.modelStrokes'),
             percent: progress[busy] ?? 0,
         });
         if (failed) return t('options.modelDownloadFailed');

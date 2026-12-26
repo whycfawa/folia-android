@@ -5,7 +5,7 @@ import { isCapacitorAndroid } from '../../platform/runtime';
 // Android 上模型权重的读取与下载入口：原生把私有目录里的权重经 127.0.0.1 暴露出来，
 // 这里 fetch 整份字节再拆出 tensors 与 manifest，形状与 Electron 主进程返回的一致。
 
-export type AndroidModelName = 'beat_this' | 'htdemucs' | 'htdemucs_gpu';
+export type AndroidModelName = 'beat_this' | 'htdemucs' | 'htdemucs_gpu' | 'strokes_full6' | 'strokes_own2';
 
 export type AndroidModelProgress = {
     model: string;
@@ -15,7 +15,13 @@ export type AndroidModelProgress = {
 };
 
 interface FoliaAnalysisModelsPlugin {
-    present(): Promise<{ beat_this?: boolean; htdemucs?: boolean; htdemucs_gpu?: boolean }>;
+    present(): Promise<{
+        beat_this?: boolean;
+        htdemucs?: boolean;
+        htdemucs_gpu?: boolean;
+        strokes_full6?: boolean;
+        strokes_own2?: boolean;
+    }>;
     url(options: { model: string }): Promise<{ url?: string }>;
     download(options: { model: string; force?: boolean }): Promise<{ downloaded?: boolean; bytes?: number }>;
     delete(options: { model: string }): Promise<{ deleted?: boolean }>;
@@ -137,6 +143,8 @@ export const readAndroidModelsPresent = async (): Promise<{
     beat_this: boolean;
     htdemucs: boolean;
     htdemucs_gpu: boolean;
+    strokes_full6: boolean;
+    strokes_own2: boolean;
 } | null> => {
     if (!isCapacitorAndroid()) return null;
     try {
@@ -145,11 +153,21 @@ export const readAndroidModelsPresent = async (): Promise<{
             beat_this: answer?.beat_this === true,
             htdemucs: answer?.htdemucs === true,
             htdemucs_gpu: answer?.htdemucs_gpu === true,
+            strokes_full6: answer?.strokes_full6 === true,
+            strokes_own2: answer?.strokes_own2 === true,
         };
     } catch (error) {
         console.warn('[Analysis] could not check the Android model assets', error);
         return null;
     }
+};
+
+const readAndroidModelBytes = async (model: AndroidModelName): Promise<Uint8Array<ArrayBuffer> | null> => {
+    const { url } = await FoliaAnalysisModels.url({ model });
+    if (!url) return null;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`model server responded ${response.status}`);
+    return new Uint8Array(await response.arrayBuffer());
 };
 
 /** 与 electron/analysis/packedWeights.cjs 同一个封包：tensors + JSON + FOLIABTW + uint64 LE 偏移。 */
@@ -182,6 +200,25 @@ export const loadAndroidModelWeights = async (
         return unpackPackedWeights(new Uint8Array(await response.arrayBuffer()));
     } catch (error) {
         console.warn('[Analysis] could not read the Android model weights', error);
+        return null;
+    }
+};
+
+/** 手写笔画的两个权重（full6 与 own2）一起读；缺任一个都按不可用处理。 */
+export const loadAndroidStrokesWeights = async (): Promise<{
+    full6: Uint8Array<ArrayBuffer>;
+    own2: Uint8Array<ArrayBuffer>;
+} | null> => {
+    if (!isCapacitorAndroid()) return null;
+    try {
+        const [full6, own2] = await Promise.all([
+            readAndroidModelBytes('strokes_full6'),
+            readAndroidModelBytes('strokes_own2'),
+        ]);
+        if (!full6 || !own2) return null;
+        return { full6, own2 };
+    } catch (error) {
+        console.warn('[Analysis] could not read the Android stroke model weights', error);
         return null;
     }
 };
