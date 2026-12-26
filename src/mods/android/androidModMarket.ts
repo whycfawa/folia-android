@@ -1,6 +1,6 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import shared from '../../../electron/modSystem/foliumShared.json';
-import type { ModAwesomeEntry, ModMarketCatalog, ModMarketCatalogResult, ModMarketOwner, ModRuntimeInfo } from '../types';
+import type { ModAwesomeDownload, ModAwesomeEntry, ModMarketCatalog, ModMarketCatalogResult, ModMarketOwner, ModRuntimeInfo } from '../types';
 import { getStoredString, setStoredString } from '../../stores/storagePrimitives';
 import { markModReload } from '../../utils/chunkLoadRecovery';
 
@@ -94,6 +94,61 @@ const ownerOf = (value: unknown): { login: string; url: string | null } | null =
     return null;
 };
 
+/** `owner/repo` of a github.com URL, or null (the repository an awesome entry points at). */
+const githubRepositoryOf = (value: unknown): string | null => {
+    const link = httpsLink(value);
+    if (!link) return null;
+    try {
+        const url = new URL(link);
+        if (url.hostname.toLowerCase() !== 'github.com') return null;
+        const parts = url.pathname.split('/').filter(Boolean);
+        if (parts.length < 2) return null;
+        return `${parts[0]}/${parts[1].replace(/\.git$/i, '')}`;
+    } catch {
+        return null;
+    }
+};
+
+/*
+ * An Awesome-Folia entry's GitHub Release asset, or null: a release download of the repository the entry links to
+ * (https://github.com/<owner>/<repo>/releases/download/<tag>/<id>-<version>.zip), pinned by size and SHA-256.
+ * 与桌面端 market.cjs 的 normalizeAwesomeDownload 同口径——安卓这边原来把它丢成 null，导致这类音源只能手动下 zip。
+ */
+const normalizeAwesomeDownload = (download: unknown, id: string, repositoryUrl: unknown): ModAwesomeDownload | null => {
+    if (!download || typeof download !== 'object') return null;
+    const item = download as Record<string, unknown>;
+    const repository = githubRepositoryOf(repositoryUrl);
+    const link = httpsLink(item.url);
+    const version = typeof item.version === 'string' && VERSION_PATTERN.test(item.version) ? item.version : null;
+    const sha256 = typeof item.sha256 === 'string' && SHA256_PATTERN.test(item.sha256) ? item.sha256 : null;
+    const size = Number(item.size);
+    if (!repository || !link || !version || !sha256 || !Number.isInteger(size) || size <= 0 || size > INSTALL_MAX_BYTES) return null;
+    const url = new URL(link);
+    const fileName = `${id}-${version}.zip`;
+    const prefix = `/${repository.toLowerCase()}/releases/download/`;
+    const pathname = url.pathname.toLowerCase();
+    if (url.origin !== 'https://github.com' || url.search || url.hash || !pathname.startsWith(prefix)) return null;
+    const rest = url.pathname.slice(prefix.length).split('/');
+    let tagSegment: string;
+    let fileSegment: string;
+    try {
+        [tagSegment, fileSegment] = rest.map((part) => decodeURIComponent(part));
+    } catch {
+        return null;
+    }
+    if (rest.length !== 2 || !tagSegment || fileSegment !== fileName) return null;
+    const tag = text(item.tag, 80) ?? tagSegment;
+    return {
+        url: url.href,
+        sha256,
+        size,
+        version,
+        tag,
+        publishedAt: text(item.publishedAt, 40),
+        releasePage: `https://github.com/${repository}/releases/tag/${encodeURIComponent(tag)}`,
+    };
+};
+
 const normalizeCategory = (entry: unknown): { id: string; label: { 'zh-CN': string; en: string } } | null => {
     if (!entry || typeof entry !== 'object') return null;
     const item = entry as Record<string, unknown>;
@@ -114,10 +169,11 @@ const normalizeAwesome = (entry: unknown): ModAwesomeEntry | null => {
     const id = typeof item.id === 'string' && MOD_ID_PATTERN.test(item.id) ? item.id : null;
     const url = httpsLink(item.url);
     if (!id || !url) return null;
+    const kind = (typeof item.kind === 'string' && AWESOME_KINDS.has(item.kind) ? item.kind : 'other') as ModAwesomeEntry['kind'];
     return {
         id,
         name: text(item.name, 120) ?? id,
-        kind: (typeof item.kind === 'string' && AWESOME_KINDS.has(item.kind) ? item.kind : 'other') as ModAwesomeEntry['kind'],
+        kind,
         category: text(item.category, 40),
         description: text(item.description, 2000),
         url,
@@ -127,7 +183,7 @@ const normalizeAwesome = (entry: unknown): ModAwesomeEntry | null => {
         tags: stringList(item.tags, 24),
         addedAt: text(item.addedAt, 40),
         updatedAt: text(item.updatedAt, 40) ?? text(item.addedAt, 40),
-        download: null,
+        download: kind === 'source' ? normalizeAwesomeDownload(item.download, id, url) : null,
     };
 };
 
@@ -224,7 +280,7 @@ export const normalizeAndroidMarketCatalog = (raw: unknown): ModMarketCatalog | 
 
 const normalizeCatalog = normalizeAndroidMarketCatalog;
 
-const httpGet = async (url: string, headers: Record<string, string>, timeoutMs: number): Promise<{
+const httpGet = async (url: string, headers: Record<string, string>, timeoutMs: number, options?: { redirect?: 'error' | 'follow' }): Promise<{
     status: number;
     headers: Record<string, string>;
     bytes: Uint8Array;
@@ -236,7 +292,7 @@ const httpGet = async (url: string, headers: Record<string, string>, timeoutMs: 
         url,
         method: 'GET',
         headers: { 'User-Agent': 'Mozilla/5.0', ...headers },
-        redirect: 'error',
+        redirect: options?.redirect ?? 'error',
         timeoutMs,
     });
     const rawHeaders = response.headers ?? {};
@@ -331,12 +387,25 @@ const sha256Hex = async (bytes: Uint8Array): Promise<string> => {
 const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: string; mods?: ModRuntimeInfo[]; error?: string }> => {
     try {
         const current = await getCatalog();
-        const entry = current.ok ? current.catalog.mods.find(mod => mod.id === modId) : null;
-        if (!entry) return { ok: false, error: 'market-mod-not-found' };
-        const response = await httpGet(entry.download.url, {}, DOWNLOAD_TIMEOUT_MS);
+        const listed = current.ok ? current.catalog.mods.find(mod => mod.id === modId) ?? null : null;
+        // 市场自己的包不会重定向；Awesome-Folia 的 GitHub Release 会 302 到文件主机，下载时要跟随。
+        const awesome = !listed && current.ok
+            ? current.catalog.awesome.find(item => item.id === modId && item.download) ?? null
+            : null;
+        type InstallTarget = { id: string; version: string; download: { url: string; sha256: string; size: number | null }; isAwesome: boolean };
+        const target: InstallTarget | null = listed
+            ? { id: listed.id, version: listed.version, download: listed.download, isAwesome: false }
+            : awesome && awesome.download
+                ? { id: awesome.id, version: awesome.download.version, download: awesome.download, isAwesome: true }
+                : null;
+        if (!target) return { ok: false, error: 'market-mod-not-found' };
+        const response = await httpGet(target.download.url, {}, DOWNLOAD_TIMEOUT_MS, { redirect: target.isAwesome ? 'follow' : 'error' });
         if (!response.ok) return { ok: false, error: `market-http:${response.status}` };
         if (response.bytes.length > INSTALL_MAX_BYTES) return { ok: false, error: 'market-too-large' };
-        if (await sha256Hex(response.bytes) !== entry.download.sha256) return { ok: false, error: 'market-checksum-mismatch' };
+        if (target.isAwesome && target.download.size !== null && response.bytes.length !== target.download.size) {
+            return { ok: false, error: 'market-checksum-mismatch' };
+        }
+        if (await sha256Hex(response.bytes) !== target.download.sha256) return { ok: false, error: 'market-checksum-mismatch' };
 
         const files = unzipSync(response.bytes);
         const total = Object.values(files).reduce((sum, file) => sum + file.byteLength, 0);
@@ -347,7 +416,7 @@ const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: str
         const manifestPath = Object.keys(files).find(path => path.endsWith('mod.json'));
         if (!manifestPath) return { ok: false, error: 'market-invalid-mod' };
         const manifest = JSON.parse(strFromU8(files[manifestPath])) as Record<string, unknown>;
-        if (manifest.id !== entry.id || manifest.version !== entry.version) return { ok: false, error: 'market-invalid-mod' };
+        if (manifest.id !== target.id || manifest.version !== target.version) return { ok: false, error: 'market-invalid-mod' };
 
         // rust-zip 由原生 FoliaMods 插件安装：它负责路径检查与目录替换，渲染层只交出校验过的字节。
         const capacitor = (window as unknown as { Capacitor?: { Plugins?: Record<string, unknown> } }).Capacitor;
@@ -358,7 +427,7 @@ const installFromMarket = async (modId: string): Promise<{ ok: boolean; id?: str
         let binary = '';
         for (let index = 0; index < response.bytes.length; index += 1) binary += String.fromCharCode(response.bytes[index]);
         markModReload();
-        const result = await plugin.installZipFromBase64({ id: entry.id, base64: btoa(binary) });
+        const result = await plugin.installZipFromBase64({ id: target.id, base64: btoa(binary) });
         if (!result.imported) return { ok: false, error: result.error || 'market-install-failed' };
         const { listAndroidMods } = await import('./androidModsBridge');
         return { ok: true, id: result.imported, mods: (await listAndroidMods()).mods };
