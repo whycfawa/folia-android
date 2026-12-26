@@ -496,7 +496,9 @@ export const createWebKugouTransport = (env: KugouTransportEnv, web: KugouWebEnv
         query.set('timestamp', String(Date.now()));
 
         const send = async (signal?: AbortSignal) => {
-            const response = await fetch(`${base}${ENDPOINTS[targetOperation]}?${query}`, { credentials: 'include', ...(signal ? { signal } : {}) });
+            // 会话 cookie 已由 `query` 的 `cookie=` 显式带上，不依赖浏览器 Cookie；跨源中转回 `ACAO:*`，
+            // 通配符不允许携带凭据（credentials: include），故 omit。
+            const response = await fetch(`${base}${ENDPOINTS[targetOperation]}?${query}`, { credentials: 'omit', ...(signal ? { signal } : {}) });
             if (!response.ok) throw await toKugouWebHttpError(response);
             try {
                 return await response.json() as unknown;

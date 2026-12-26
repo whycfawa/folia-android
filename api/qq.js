@@ -15,7 +15,33 @@ import handleRequest from '@yakult-green-tea/qq-music-api/serverless';
  * 而不是等到运行时才发现（Cloudflare 有 `nodejs_compat` 可以掩盖，Edge 没有）。
  */
 export const config = { runtime: 'edge' };
+/**
+ * 跨源调用方（网页版、手机壳里的 WebView）直连本入口时要用的应答头。
+ *
+ * 中转自己回的 `*` 与浏览器的凭据模式绑死：客户端按 `credentials:'omit'` 发（会话走
+ * `X-QQ-Session` 头，不靠 cookie），所以这里**不**回 `Access-Control-Allow-Credentials`。
+ */
+const QQ_CORS_HEADERS = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Requested-With, Authorization, X-QQ-Session, x-router',
+    'Access-Control-Max-Age': '86400',
+};
+/** Edge 的 Response 头不可回写，只能克隆一份补头；上游自带的 `access-control-*` 一并盖掉，避免重复。 */
+const withCors = (response) => {
+    const headers = new Headers(response.headers);
+    Object.entries(QQ_CORS_HEADERS).forEach(([key, value]) => {
+        headers.set(key, value);
+    });
+    return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+    });
+};
 export default async function handler(request) {
+    if (request.method === 'OPTIONS')
+        return new Response(null, { status: 204, headers: QQ_CORS_HEADERS });
     const url = new URL(request.url);
     // rewrite 注入的 `path` 是后端路径，其余 query 是调用方原本就带的，要原样透传。
     const params = new URLSearchParams(url.search);
@@ -25,8 +51,8 @@ export default async function handler(request) {
     const search = params.toString();
     const target = new URL(`${normalized}${search ? `?${search}` : ''}`, url.origin);
     // 用原请求构造新请求，method / headers / body 全部保留：`X-QQ-Session` 靠这里带到后端。
-    return handleRequest(new Request(target, request), {
+    return withCors(await handleRequest(new Request(target, request), {
         QQ_SESSION_SECRET: process.env.QQ_SESSION_SECRET,
         QQ_SESSION_SECRET_PREVIOUS: process.env.QQ_SESSION_SECRET_PREVIOUS,
-    });
+    }));
 }
